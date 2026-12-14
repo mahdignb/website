@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import { ArrowUpRight } from '@lucide/astro';
+const projects = (await getCollection('work')).sort((a,b)=>a.data.order-b.data.order);
+const Heading = Astro.url.pathname === '/' ? 'h3' : 'h2';
+---
+{projects.map(({data,id}) =>
+  <a class="entry" href={`/work/${id}/`}>
+    <div><Heading>{data.title}</Heading><p>{data.summary}</p><div class="meta">{data.tags.join(' · ')}</div></div>
+    <ArrowUpRight size={22}/>
+  </a>
+)}

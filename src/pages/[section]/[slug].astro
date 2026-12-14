@@ -1,0 +1,27 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { ArrowLeft } from '@lucide/astro';
+import Site from '../../layouts/Site.astro';
+export async function getStaticPaths() {
+  const entries = [...await getCollection('work'), ...await getCollection('writing')];
+  return entries.map(entry => ({
+    params: {section:entry.collection, slug:entry.id}, props:{entry},
+  }));
+}
+interface Props { entry: CollectionEntry<'work'> | CollectionEntry<'writing'> }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const {title, summary, tags} = entry.data;
+const writing = entry.collection === 'writing';
+const date = writing && entry.data.published;
+const minutes = Math.max(1, Math.ceil((entry.body || '').split(/\s+/).length / 220));
+---
+<Site title={title} description={summary}>
+  <article class="page">
+    <a class="link" href={`/${entry.collection}/`}><ArrowLeft size={17}/>{writing ? 'Writing & Lab' : 'Selected Work'}</a>
+    <h1>{title}</h1>
+    <p class="meta">{writing && (date ? <time datetime={date.toISOString()}>{date.toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})}</time> : 'Planned · Outline')}{writing && ` · ${minutes} min read · `}{tags.join(' · ')}</p>
+    <p class="lead mt-6">{summary}</p>
+    <div class="prose dark:prose-invert"><Content /></div>
+  </article>
+</Site>

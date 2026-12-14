@@ -1,0 +1,45 @@
+---
+import { Activity, ArrowUpRight } from '@lucide/astro';
+---
+<section class="impact">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="flex items-center gap-3"><Activity color="var(--orange)" />Kavenegar Public API</h2>
+    <a class="link" href="/work/kavenegar-public-api/">Case study <ArrowUpRight size={17}/></a>
+  </div>
+  <div class="data">
+    <div class="chart">
+      <div>Before <span>· Legacy VB.NET</span><strong>8,500 ms</strong></div>
+      <div class="bar old"></div>
+      <div>After <span>· ASP.NET Core / .NET 8</span><strong>25 ms</strong></div>
+      <div class="bar new"></div>
+    </div>
+    <dl>
+      <div><dt>Lower latency</dt><dd>~340×</dd><small>99.7% reduction</small></div>
+      <div><dt>Test coverage</dt><dd>~60%</dd><small>Up from 0%</small></div>
+      <div><dt>Daily requests</dt><dd>30M+</dd><small>Platform traffic</small></div>
+    </dl>
+  </div>
+</section>
+<style>
+  .impact{border:1px solid var(--rule);border-radius:14px;padding:26px 32px 32px;background:var(--card)}
+  h2{font-size:19px;font-weight:630;letter-spacing:-.03em}
+  .data{display:grid;grid-template-columns:42% 1fr;gap:5%;margin-top:24px;align-items:center}
+  .chart{font-size:14px;font-weight:550}
+  span,small{font-weight:400;color:var(--muted)}
+  strong{float:right;font:600 14px/21px var(--mono)}
+  .bar{margin-top:7px;height:9px;border-radius:2px;background:var(--rule)}
+  .old{background:repeating-linear-gradient(120deg,#898d91 0 2px,#b6b9bc 2px 4px);margin-bottom:18px}
+  .new:before{content:'';display:block;width:calc(100% / 340);min-width:4px;height:100%;background:var(--orange);border-radius:2px}
+  dl{display:grid;grid-template-columns:repeat(3,1fr);border-left:1px solid var(--rule);padding-left:6%;gap:8px}
+  dl div{display:flex;flex-direction:column}
+  dd{order:-1;font:600 clamp(26px,2.7vw,37px)/1.35 var(--mono);letter-spacing:-.06em}
+  dl div:first-child dd,.chart strong:last-of-type{color:var(--accent)}
+  .chart div:first-child strong{color:inherit}
+  dt{font-size:14px;font-weight:550;margin:3px 0}
+  small{font-size:13px}
+  @media(max-width:900px){.data{grid-template-columns:1fr;gap:22px}dl{border:0;padding:0;text-align:center}}
+  @media(max-width:560px){
+    .impact{padding:18px 14px}h2{font-size:15px;gap:5px}.link,.chart,strong,dt{font-size:12px}
+    small{display:none}dd{font-size:23px}dl{gap:0}h2 svg{width:17px}
+  }
+</style>

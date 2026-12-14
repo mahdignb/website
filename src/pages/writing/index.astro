@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import { ArrowUpRight } from '@lucide/astro';
+import Site from '../../layouts/Site.astro';
+const notes = (await getCollection('writing')).sort((a,b)=>(b.data.published?.getTime() ?? 0)-(a.data.published?.getTime() ?? 0));
+---
+<Site title="Writing & Lab" description="Technical notes and planned experiments on .NET performance, distributed reliability, message brokers and retrieval.">
+  <div class="page">
+    <p class="eyebrow">Technical notes & experiments</p>
+    <h1>Writing & Lab</h1>
+    {notes.map(({data,id}) =>
+      <a class="entry" href={`/writing/${id}/`}>
+        <div>
+          <div class="meta">{data.published?.toISOString().slice(0,10) ?? 'Planned · Outline'}</div>
+          <h2 class="mt-2">{data.title}</h2><p>{data.summary}</p>
+          <div class="meta">{data.tags.join(' · ')}</div>
+        </div><ArrowUpRight size={22}/>
+      </a>
+    )}
+    <h2 class="mt-12">Planned learning initiatives</h2>
+    <div class="prose dark:prose-invert mt-5">
+      <p><strong>Personal RAG Knowledge Engine.</strong> I plan to explore how retrieval and reranking affect answers drawn from my own notes.</p>
+      <p><strong>A message broker in C#.</strong> I want to build a simplified broker from scratch to understand how persistence, acknowledgments and redelivery interact.</p>
+    </div>
+  </div>
+</Site>

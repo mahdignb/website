@@ -1,0 +1,48 @@
+---
+// Draw from back to front along the isometric axes.
+const blocks = Array.from({length:27}, (_,i) => {
+  const x = i%3, y = Math.floor(i/3)%3, z = Math.floor(i/9);
+  return {
+    x: 275 + (x-y)*49, y: 207 + (x+y)*28 - z*56,
+    accent: x+y+z === 4 && x*y*z === 2,
+    depth: x+y+z,
+  };
+}).sort((a,b) => a.depth-b.depth);
+---
+<svg class="system" viewBox="0 0 550 470" aria-hidden="true" fill="none" stroke-linejoin="round">
+  <defs>
+    <pattern id="grid" width="70" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 0 70 40M0 40 70 0" stroke="currentColor" opacity=".16" stroke-width=".75"/>
+    </pattern>
+    <pattern id="dots" width="3" height="3" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".65" fill="currentColor"/>
+    </pattern>
+    <g id="block" stroke="var(--line)" stroke-width="1.25">
+      <path d="M-39 0 0-22.5 39 0 0 22.5Z" fill="var(--top)"/>
+      <path d="M-39 0 0 22.5V67.5L-39 45Z" fill="var(--left)"/>
+      <path d="M39 0 0 22.5V67.5L39 45Z" fill="var(--right)"/>
+      <path d="M39 0 0 22.5V67.5L39 45Z" fill="url(#dots)" opacity=".42" stroke="none"/>
+    </g>
+    <g id="terminal" stroke="currentColor" fill="var(--bg)" stroke-width="1.4">
+      <circle r="5"/><circle r="1.4" fill="currentColor"/>
+    </g>
+  </defs>
+  <rect width="550" height="470" fill="url(#grid)" style="mask-image:radial-gradient(ellipse,#000 40%,transparent 73%)"/>
+  <g stroke="currentColor" stroke-width="1.15">
+    <path d="M50 163l70 40 105-60M92 310l88-50M310 352l85 49 69-40M369 236l95-55v-48M362 139l70-40M184 156l-70-40V70"/>
+    <path stroke-dasharray="4 5" d="M275 22v408M40 95l474 271M46 370l461-264M138 308v-170M412 313V155M162 387l85-49M56 272l96-55" opacity=".52"/>
+    <path stroke="#f15a18" stroke-width="2" d="M178 235l-101 58v-47M309 111l75-43M340 277l87 50 73-42M232 316l-91 52"/>
+  </g>
+  {[[50,163],[464,133],[114,70],[464,361],[56,272],[432,99],[162,387],[275,22]].map(([x,y])=><use href="#terminal" x={x} y={y}/>)}
+  {[[77,246],[384,68],[500,285],[141,368],[427,327],[120,203]].map(([cx,cy])=><circle cx={cx} cy={cy} r="5" fill="#f15a18"/>)}
+  {blocks.map(b => <use href="#block" x={b.x} y={b.y} class:list={{hot:b.accent}}/>)}
+  <use href="#block" transform="translate(87 301) scale(.43)"/>
+  <use href="#block" transform="translate(464 181) scale(.42)" class="hot"/>
+  <use href="#block" transform="translate(395 385) scale(.38)"/>
+</svg>
+<style>
+  .system { --line:#222427; --top:#fff; --left:#f6f5f1; --right:#d7d7d4; color:#27292a; width:100% }
+  :global([data-theme=dark]) .system { --line:#c3c4c0; --top:#343536; --left:#242526; --right:#171819; color:#ecebe6 }
+  .hot { --line:#ab3609; --top:#ff8c4a; --left:#ff611b; --right:#df4509; color:#862708 }
+  @media(max-width:800px){.system{display:none}}
+</style>

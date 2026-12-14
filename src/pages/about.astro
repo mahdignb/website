@@ -1,0 +1,48 @@
+---
+import Site from '../layouts/Site.astro';
+const capabilities = [
+  ['Backend engineering','C#, .NET 6/8/10, ASP.NET Core, EF Core, Dapper, REST APIs, async programming and concurrency.'],
+  ['Distributed systems','Apache Kafka, RabbitMQ, Redis and Redis Cluster, event-driven architecture, backpressure, rate limiting and fault tolerance.'],
+  ['Databases','Microsoft SQL Server, T-SQL, query and index optimization, bulk processing, Always On Availability Groups, storage and locking internals.'],
+  ['Observability & reliability','OpenTelemetry, Prometheus, Grafana, Elasticsearch, Kibana, Serilog, Polly and distributed tracing.'],
+  ['Architecture & practices','Clean Architecture, CQRS, MediatR, Docker, GitLab CI/CD, NGINX, xUnit and benchmarking.'],
+  ['AI & information retrieval (emerging)','Python, RAG, document retrieval, reranking and system evaluation.'],
+];
+---
+<Site title="About" description="Mahdi Ghanbari’s background, engineering principles and experience building high-throughput backend systems with C# and .NET.">
+  <article class="page">
+    <p class="eyebrow">About me</p>
+    <h1>Mahdi Ghanbari <span lang="fa" dir="rtl" class="text-2xl">مهدی قنبری</span></h1>
+    <p class="lead">I’m a Senior Backend Engineer with 6+ years in software engineering. I specialize in C# and .NET, high-throughput systems and distributed architectures.</p>
+    <div class="prose dark:prose-invert">
+      <p>My path has taken me from robotic soccer to healthcare software and communications infrastructure. I’m working toward a Staff or Principal engineering role where I can help teams make technical decisions across system boundaries.</p>
+      <h2>Experience</h2>
+      <h3>Kavenegar</h3>
+      <p class="meta">Senior Backend Engineer · Nov 2023 – Present</p>
+      <p>I work on the public API, event-driven webhook infrastructure and SMS delivery pipelines for a platform handling over 30 million requests a day. <a href="/work/">Read the case studies.</a></p>
+      <h3>RSYNTECH</h3>
+      <p class="meta">Backend Developer · Jul 2021 – Nov 2023</p>
+      <p>I developed healthcare backend systems with .NET Core and EF Core, optimized SQL queries and worked on background processing with Hangfire.</p>
+      <h3>MRL SSL (Mechatronics Research Lab)</h3>
+      <p class="meta">C# Developer / Intern · Oct 2019 – Mar 2020</p>
+      <p>I worked on the base software for robotic soccer in C#.</p>
+      <h2>Education</h2>
+      <p><strong>M.Sc. in Artificial Intelligence</strong><br/>Qazvin Islamic Azad University · 2024 – Present</p>
+      <p><strong>B.Sc. in Computer Engineering</strong><br/>Qazvin Islamic Azad University · 2019 – 2023</p>
+      <h2>Capabilities</h2>
+      <dl>{capabilities.map(([area,detail])=><><dt>{area}</dt><dd>{detail}</dd></>)}</dl>
+      <h2 id="principles">Engineering philosophy</h2>
+      <ul>
+        <li>Understand before abstracting.</li>
+        <li>Measure before optimizing.</li>
+        <li>Reliability is part of the design.</li>
+        <li>Ownership goes beyond implementation.</li>
+        <li>Simplicity is earned.</li>
+        <li>Curiosity is a competitive advantage.</li>
+        <li>Growth over ego.</li>
+      </ul>
+      <h2>Outside engineering</h2>
+      <p>I read about philosophy, especially Stoicism, and how people make decisions under pressure. I also make time for fitness and enjoy story-driven games like <em>The Last of Us Part II</em>.</p>
+    </div>
+  </article>
+</Site>

@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+@font-face {
+  font-family:'Inter Variable';
+  src:url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight:100 900;
+  font-display:swap;
+}
+@plugin '@tailwindcss/typography';
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+:root {
+  --bg:#fafaf8; --card:#fff; --ink:#191a1c; --body:#43474c; --muted:#65696e;
+  --rule:#dedfdd; --orange:#ed5419; --accent:#b63b09;
+  --mono:ui-monospace,Consolas,'Liberation Mono',monospace;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --bg:#151617; --card:#1b1c1e; --ink:#f7f6f1; --body:#cececa; --muted:#a9aaad;
+  --rule:#393b3e; --orange:#ff7133; --accent:#ff854b;
+}
+body{background:var(--bg);color:var(--ink);font-family:'Inter Variable',Arial,sans-serif}
+.frame{width:min(1120px,89%);margin:auto}
+header{height:86px;border-bottom:1px solid var(--rule);gap:32px}
+.brand{font-size:19px;font-weight:660;letter-spacing:-.04em;margin-right:auto}
+nav{gap:32px;font-size:15px;font-weight:500}
+a,button{display:inline-flex;align-items:center;transition:color .15s,background-color .15s}
+a:hover,button:hover,[aria-current]{color:var(--accent)}
+button{cursor:pointer;justify-content:center;width:40px;height:40px;margin-right:-10px}
+[data-theme=dark] button svg:first-child,html:not([data-theme=dark]) button svg:last-child{display:none}
+.link,footer a{gap:6px;font-size:14px;font-weight:530}
+footer.frame{margin-top:90px;padding:32px 0 45px;border-top:1px solid var(--rule)}
+footer span,.meta,.eyebrow{font:13px/1.6 var(--mono);color:var(--muted)}
+.eyebrow{display:flex;align-items:center;gap:11px;color:var(--accent);font-size:14px;font-weight:550}
+.eyebrow:before{content:'';width:28px;height:2px;background:var(--orange)}
+h2{font-size:28px;font-weight:630;letter-spacing:-.045em}
+.entry{display:flex;justify-content:space-between;align-items:start;gap:16px;border-top:1px solid var(--rule);padding:26px 0}
+.entry:last-child{border-bottom:1px solid var(--rule)}
+.entry svg{flex:none;margin-top:4px}
+.entry :is(h2,h3){font-size:21px;letter-spacing:-.035em;font-weight:600}
+.entry p{margin:7px 0 14px;color:var(--body);line-height:1.65}
+.page{max-width:800px;margin:72px auto}
+.page h1{font-size:clamp(36px,4vw,52px);letter-spacing:-.055em;font-weight:650;line-height:1.12;margin:18px 0 24px}
+.page .lead{font-size:19px;line-height:1.7;color:var(--body);margin-bottom:36px}
+.page .prose{max-width:none;--tw-prose-body:var(--body);--tw-prose-headings:var(--ink)}
+.prose h2{border-top:1px solid var(--rule);padding-top:28px}
+.prose a{display:inline}
+@media(max-width:620px){
+  header{height:auto;flex-wrap:wrap;gap:4px;padding:14px 0 6px}
+  nav{order:3;justify-content:space-between;width:100%;font-size:14px}
+  nav a{padding:9px 0}
+  .frame{width:90%}
+  .page{margin:40px auto}
+  h2{font-size:24px}
+  .eyebrow{font-size:13px}
+}

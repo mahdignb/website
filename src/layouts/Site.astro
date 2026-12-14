@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import { Sun, Moon, ArrowUpRight } from '@lucide/astro';
+import { contacts } from '../links';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} — Mahdi Ghanbari</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      let choice;
+      try { choice = localStorage.getItem('theme'); } catch {}
+      function syncTheme() {
+        document.documentElement.dataset.theme = choice || (system.matches ? 'dark' : 'light');
+      }
+      syncTheme();
+      system.addEventListener('change', syncTheme);
+    </script>
+  </head>
+  <body>
+    <header class="frame flex items-center">
+      <a href="/" class="brand flex items-center gap-2.5"><img src="/mark.svg" alt="" width="28" height="28" />Mahdi Ghanbari</a>
+      <nav class="flex items-center">
+        {['Work','Writing','Now','About'].map(label => {
+          const href = `/${label.toLowerCase()}/`;
+          return <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a>;
+        })}
+      </nav>
+      <button id="theme" aria-label="Toggle color theme"><Moon size={20}/><Sun size={21}/></button>
+      <script is:inline>
+        document.getElementById('theme').onclick = () => {
+          choice = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          syncTheme();
+          try { localStorage.setItem('theme', choice); } catch {}
+        };
+      </script>
+    </header>
+    <main class="frame"><slot /></main>
+    <footer class="frame flex flex-wrap items-center justify-between gap-5">
+      <div class="flex gap-6">{Object.entries(contacts).map(([name,url]) =>
+        <a href={url}>{name}<ArrowUpRight size={14}/></a>)}</div>
+      <span>Static HTML with Astro · Zero trackers</span>
+    </footer>
+  </body>
+</html>
