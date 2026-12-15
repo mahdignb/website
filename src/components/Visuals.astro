@@ -2,8 +2,6 @@
 import Icon from './Icon.astro';
 import ImpactMetrics from './ImpactMetrics.astro';
 import KavenegarLogo from './KavenegarLogo.astro';
-import Gauge from './motion/Gauge';
-import Reveal from './motion/Reveal';
 import { hobbies, topics } from '../data/exploring';
 const trust = [
   ['shield','Traffic Protection'],['layers','Abuse Mitigation'],['server','Edge Rate Controls'],['activity','Anomaly Guardrails'],
@@ -33,72 +31,60 @@ const stack = [
       <div class="flex flex-wrap justify-between gap-2 font-mono">
         <strong>Test coverage</strong><strong class="success">0% → 60%+ xUnit</strong>
       </div>
-      <Gauge client:visible />
+      <div class="gauge" aria-hidden="true"></div>
     </a>
-    <Reveal client:visible lift>
-      <a class="entry tile" href="/systems/#platform">
-        <h3>Abuse Prevention & Observability</h3>
-        <div class="nodes">
-          {trust.map(([icon,name]) => <span class="with-icon"><Icon name={icon} size={14}/>{name}</span>)}
-        </div>
-      </a>
-    </Reveal>
+    <a class="entry tile" href="/systems/#platform">
+      <h3>Abuse Prevention & Observability</h3>
+      <div class="nodes">
+        {trust.map(([icon,name]) => <span class="with-icon"><Icon name={icon} size={14}/>{name}</span>)}
+      </div>
+    </a>
   </div>
 </section>
 <section>
   <h2 class="heading">Career <span class="meta">2019 → Present</span></h2>
   <div class="tiles arc">
-    {jobs.map(([id,years,company,domain,role,icons],i) =>
-      <Reveal lift delay={i*.05} client:visible>
-        <a class="entry tile" href={`/experience/#${id}`}>
-          <h3>{domain}</h3>
-          <div class="flex items-center justify-between gap-1">
-            <span class="meta with-icon">{id === 'kavenegar' && <KavenegarLogo />}{company}</span>
-            <small>{years}</small>
-          </div>
-          <div>{role}</div>
-          <div class="flex gap-3 mt-auto">{icons.map(name => <Icon name={name}/>)}</div>
-        </a>
-      </Reveal>
+    {jobs.map(([id,years,company,domain,role,icons]) =>
+      <a class="entry tile" href={`/experience/#${id}`}>
+        <h3>{domain}</h3>
+        <div class="flex items-center justify-between gap-1">
+          <span class="meta with-icon">{id === 'kavenegar' && <KavenegarLogo />}{company}</span>
+          <small>{years}</small>
+        </div>
+        <div>{role}</div>
+        <div class="flex gap-3 mt-auto">{icons.map(name => <Icon name={name}/>)}</div>
+      </a>
     )}
   </div>
   <ImpactMetrics />
 </section>
 <section>
   <h2 class="heading">Stack & Curiosity</h2>
-  <Reveal client:visible>
-    <div class="stack">
-      {stack.map(([area,items]) =>
-        <div><strong>{area}</strong><div class="chips">
-          {items.map(([icon,name]) => <span class="with-icon"><Icon name={icon} size={14}/>{name}</span>)}
-        </div></div>
-      )}
-    </div>
-  </Reveal>
+  <div class="stack">
+    {stack.map(([area,items]) =>
+      <div><strong>{area}</strong><div class="chips">
+        {items.map(([icon,name]) => <span class="with-icon"><Icon name={icon} size={14}/>{name}</span>)}
+      </div></div>
+    )}
+  </div>
   <div class="tiles mt-6">
-    <Reveal lift client:visible>
-      <a class="entry tile" href="/experience/#mentorship">
-        <h3 class="with-icon"><Icon name="education"/>Mentorship & Enablement</h3>
-        <div><strong class="number">50+</strong> Sessions</div>
-        <div><strong class="number">1,000+</strong> Minutes</div>
-        <div class="chips"><small>Code Reviews</small><small>Onboarding</small></div>
-        <span class="link mt-auto">Details →</span>
-      </a>
-    </Reveal>
-    <Reveal lift client:visible>
-      <a class="entry tile" href="/about/#exploring">
-        <h3 class="with-icon"><Icon name="compass"/>Always Learning</h3>
-        <div>Robotics → Healthcare → Messaging → AI</div>
-        <div class="chips"><small>M.Sc. AI</small>{topics.map(topic => <small>{topic.short}</small>)}</div>
-      </a>
-    </Reveal>
-    <Reveal lift client:visible>
-      <a class="entry tile" href="/about/">
-        <h3>Off the Clock</h3>
-        {hobbies.map(([icon,name]) => <span class="with-icon"><Icon name={icon}/>{name}</span>)}
-        <span class="link mt-auto">About me →</span>
-      </a>
-    </Reveal>
+    <a class="entry tile" href="/experience/#mentorship">
+      <h3 class="with-icon"><Icon name="education"/>Mentorship & Enablement</h3>
+      <div><strong class="number">50+</strong> Sessions</div>
+      <div><strong class="number">1,000+</strong> Minutes</div>
+      <div class="chips"><small>Code Reviews</small><small>Onboarding</small></div>
+      <span class="link mt-auto">Details →</span>
+    </a>
+    <a class="entry tile" href="/about/#exploring">
+      <h3 class="with-icon"><Icon name="compass"/>Always Learning</h3>
+      <div>Robotics → Healthcare → Messaging → AI</div>
+      <div class="chips"><small>M.Sc. AI</small>{topics.map(topic => <small>{topic.short}</small>)}</div>
+    </a>
+    <a class="entry tile" href="/about/">
+      <h3>Off the Clock</h3>
+      {hobbies.map(([icon,name]) => <span class="with-icon"><Icon name={icon}/>{name}</span>)}
+      <span class="link mt-auto">About me →</span>
+    </a>
   </div>
 </section>
 <style>
@@ -117,8 +103,8 @@ const stack = [
   .split { display:flex; align-items:center; justify-content:space-evenly; gap:10px; flex:1 }
   .stack { border-bottom:1px solid var(--rule) }
   .stack > div { display:grid; grid-template-columns:170px 1fr; align-items:baseline; gap:12px; border-top:1px solid var(--rule); padding:16px 0; font-size:.9rem }
-  .tile :global(.gauge) { height:8px; background:var(--rule); border-radius:5px; overflow:hidden }
-  .tile :global(.gauge div) { height:100%; background:var(--dot) }
+  .gauge { height:8px; background:var(--rule); border-radius:5px; overflow:hidden }
+  .gauge::before { content:''; display:block; height:100%; width:60%; background:var(--dot) }
   @media(max-width:900px) {
     .tiles { grid-template-columns:1fr }
     .arc a::before { top:-27px; left:45%; transform:rotate(90deg) }

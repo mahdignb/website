@@ -88,17 +88,12 @@ nav [aria-current=page]::after { content:''; position:absolute; inset:auto 0 -1p
 }
 @media (prefers-reduced-motion:no-preference) {
   html { scroll-behavior:smooth }
-  a.entry:not(.reveal *),#theme { transition:transform 150ms }
+  a.entry,#strengths .entry,.stack .with-icon,#theme { transition:transform 150ms }
   .entry::after { transition:opacity 150ms }
   @media (hover:hover) {
-    a.entry:not(.reveal *):hover,#theme:hover { transform:translateY(-2px) }
+    a.entry:hover,#strengths .entry:hover,.stack .with-icon:hover,#theme:hover { transform:translateY(-2px) }
   }
   #theme:active { transform:translateY(0) }
-}
-.reveal { height:100%; min-height:2rem }
-.reveal .entry { height:100% }
-@media (scripting:none), (prefers-reduced-motion:reduce) {
-  .reveal { opacity:1 !important; transform:none !important }
 }
 .connect { padding-block:40px; min-height:120px }
 .connect strong { font-size:1.04rem; letter-spacing:-.025em }

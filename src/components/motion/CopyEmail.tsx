@@ -29,7 +29,7 @@ export default function CopyEmail({ icon, check }: { children?: ReactNode; icon?
         <m.button type="button" className="copy" aria-label="Copy email address" onClick={copy} whileTap={{ scale: 0.94 }}>
           <AnimatePresence initial={false}>
             <m.span key={String(copied)} className={copied ? 'success' : ''}
-              initial={{ opacity: 0, scale: 0.85, y: 3 }}
+              initial={{ scale: 0.85, y: 3 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.85, y: -3 }}>
               {copied ? <>{check} Copied</> : icon}

@@ -1,6 +1,5 @@
 ---
 import Icon from './Icon.astro';
-import Reveal from './motion/Reveal';
 
 const strengths = [
   ['api', 'High-Throughput APIs', 'Low-latency .NET services at scale'],
@@ -15,12 +14,10 @@ const strengths = [
   <h2 class="heading">Core Strengths</h2>
   <div class="grid sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-4">
     {strengths.map(([icon, title, summary]) =>
-      <Reveal lift client:visible>
-        <article class="entry">
-          <h3 class="flex items-center gap-2 text-base"><Icon name={icon}/>{title}</h3>
-          <div class="mt-2">{summary}</div>
-        </article>
-      </Reveal>
+      <article class="entry">
+        <h3 class="flex items-center gap-2 text-base"><Icon name={icon}/>{title}</h3>
+        <div class="mt-2">{summary}</div>
+      </article>
     )}
   </div>
 </section>

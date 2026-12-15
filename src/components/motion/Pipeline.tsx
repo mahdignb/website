@@ -28,7 +28,7 @@ function Transmitter() {
     </div>
     <div className="flow" aria-live="polite" aria-atomic="true">
       {routes[mode].map((label, i) =>
-        <m.span key={label} initial={{ y: 5, opacity: .5 }} animate={{ y: 0, opacity: 1 }}
+        <m.span key={label} initial={{ y: 5 }} animate={{ y: 0 }}
           transition={{...spring, delay: i * .04}}
           className={i === 2 && mode === 1 ? 'open' : i >= 2 ? 'success' : ''}>
           {i > 0 && <b aria-hidden="true">→</b>}{label}
@@ -82,7 +82,7 @@ export default function Pipeline(icons: Slots) {
       </div>
       <div className="canvas">
         <AnimatePresence mode="wait" initial={false}>
-          <m.div key={id} className="diagram" initial={{opacity:0,y:6}} animate={{opacity:1,y:0}}
+          <m.div key={id} className="diagram" initial={{y:6}} animate={{opacity:1,y:0}}
             exit={{opacity:0,y:-4,transition:{duration:.12}}}>
             <div className="legend">
               <strong>{['Response Latency','Route Resilience','Delivery & Webhooks'][index]}</strong>

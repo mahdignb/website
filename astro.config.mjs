@@ -5,6 +5,7 @@ import react from '@astrojs/react';
 
 export default defineConfig({
   site: 'https://mahdignb.ir',
+  base: '/',
   output: 'static',
   redirects: {
     '/work': '/systems/',
