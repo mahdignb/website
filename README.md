@@ -27,4 +27,4 @@ The diagram leaves the duration of the asynchronous insert unspecified.
 Use this directory as the repository root. In **Settings → Pages**, choose
 **GitHub Actions** and set the custom domain to `mahdignb.ir`. Configure the
 domain’s DNS for GitHub Pages and enable HTTPS once the certificate is ready.
-Push to `main` to run `.github/workflows/deploy.yml`.
+Push or merge a pull request into `master` to run `.github/workflows/deploy.yml`.
