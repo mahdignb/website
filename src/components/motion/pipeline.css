@@ -1,0 +1,44 @@
+.pipeline { font-size:.9rem; min-height:340px }
+.stages,.flow { display:flex; gap:28px; align-items:stretch }
+.stages button,.flow > span { flex:1; position:relative; border:1px solid var(--rule); border-radius:10px; background:var(--surface) }
+.stages button,.controls button { position:relative; isolation:isolate; font-weight:600; padding:16px 6px }
+.stages small { display:block; font: .78rem var(--font-mono); margin-top:5px }
+.pipeline [aria-pressed=true],.stages button:hover { color:var(--accent) }
+.highlight { position:absolute; pointer-events:none; inset:-1px; border-radius:inherit; border:1px solid var(--sky); background:color-mix(in srgb,var(--sky) 6%,transparent); z-index:-1 }
+.stages button + button::before,.flow b { content:'→'; position:absolute; left:-29px; width:28px; top:50%; transform:translateY(-50%); color:var(--body); font:normal 16px system-ui }
+.canvas { background:var(--surface); border-radius:12px; border:1px solid var(--rule); margin-top:14px; padding:20px }
+.diagram { display:grid; align-content:space-between; min-height:190px; gap:16px; margin-bottom:22px }
+.guardrails { font: .75rem/1.5 var(--font-mono); color:#71717a; text-align:center; text-wrap:balance }
+.guardrails span { white-space:nowrap }
+[data-theme=dark] .guardrails { color:var(--body) }
+.guardrails:hover { color:var(--accent) }
+.legend,.latency { display:flex; align-items:center; justify-content:space-between; gap:8px; font: .81rem var(--font-mono) }
+.controls { display:flex; justify-self:center; padding:3px; background:var(--bg); border:1px solid var(--rule); border-radius:9px }
+.controls button { font-size:.81rem; padding:7px 14px; border-radius:6px }
+.flow > span { display:flex; align-items:center; justify-content:center; gap:5px; background:var(--bg); font-size:.8rem; font-weight:550; min-height:58px; padding:5px; text-align:center; text-wrap:balance }
+.flow .open { background:#f59e0b; color:#18181b }
+[data-theme=dark] .flow .open { background:#fbbf24 }
+.latency > div { background:var(--rule); flex:1; border-radius:6px; overflow:hidden }
+.latency > div > div { height:10px; background:var(--dot); transform-origin:left }
+@media(max-width:840px) {
+  .diagram { min-height:212px }
+}
+@media(max-width:800px) {
+  .stages { gap:8px; font-size:.81rem }
+  .stages button + button::before { content:none }
+  .flow > span { font-size:.75rem }
+}
+@media(max-width:639px) {
+  .flow { flex-direction:column; gap:16px }
+  .flow > span { min-height:35px }
+  .flow b { top:-10px; left:50%; transform:translate(-50%,-50%) rotate(90deg) }
+  .diagram { min-height:352px }
+}
+@media(max-width:600px) {
+  .stages { flex-direction:column }
+  .stages button { display:flex; align-items:center; justify-content:space-between; padding:12px 8px; font-size:.75rem }
+  .stages small { margin:0; font-size:.67rem }
+  .canvas { padding:14px }
+  .legend,.legend .meta { font-size:.72rem }
+  .legend .link { font-size:.8rem }
+}

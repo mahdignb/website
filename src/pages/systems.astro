@@ -1,0 +1,106 @@
+---
+import Site from '../layouts/Site.astro';
+import '../styles/editorial.css';
+const patterns = [
+  ['Traffic Shaping & Load Shedding', 'Combine rate limits with priority queues and shed excess work to protect critical requests during spikes.'],
+  ['Bulkhead Isolation', 'Give each dependency its own concurrency budget or worker pool so a slowdown cannot starve healthy routes.'],
+  ['Bounded Backpressure', 'Cap in-memory channels and broker prefetch so slow consumers cannot exhaust memory.'],
+  ['Timeouts & Retries with Jitter', 'Set an overall deadline and space retries with exponential backoff and random jitter to prevent retry storms.'],
+  ['Circuit Breakers & Auto-Fallback', 'As the circuit moves from Closed → Open → Half-Open, fail fast, route traffic to a healthy fallback, then probe for recovery.'],
+  ['Idempotency & Deduplication', 'Use stable operation IDs and deduplicate deliveries so retries under at-least-once delivery do not repeat side effects.'],
+  ['Fail-Safe Caching & Stampede Protection', 'Serve stale data when safe during brief outages and combine concurrent misses for the same key into one refresh.'],
+  ['Dead-Letter Queues (DLQ)', 'Move repeatedly failing messages out of the main queue for inspection and controlled replay.'],
+  ['Graceful Shutdown & Health Probes', 'Mark the instance unready, stop accepting work, then drain in-flight requests and finish broker acknowledgments before shutdown.'],
+] as const;
+
+const cases = [
+  {
+    id:'transmitter', label:'Transmitter', title:'Core Message Transmitter Migration',
+    problem:'Kavenegar’s legacy .NET transmitter handled SMS, OTP, voice/TTS and local messengers. When a provider slowed down, bulk sends could occupy the capacity needed for time-sensitive codes.',
+    architecture:[
+      'I migrated the transmitter to .NET 9 and isolated workloads so bulk traffic could not monopolize capacity. Rate limits balance sustained throughput with short bursts of time-sensitive messages.',
+      'I used Polly to bound retries and isolate failures. A route can slow down while still returning successful responses, so I accounted for latency as well as errors when designing failover.',
+    ],
+    impact:'The new service carries 100% of outbound traffic. A slowdown on one route leaves capacity available for the others.',
+    slug:'sms-delivery-sql-performance',
+  },
+  {
+    id:'api', label:'Public API', title:'Public API Modernization & Performance',
+    problem:'The VB.NET / .NET 4.7 API made key customers wait for a database insert before returning a tracking ID. The rewrite also had to preserve the response formats and error codes that clients used to decide whether to retry.',
+    architecture:[
+      'I rewrote the API in .NET 8 and moved database writes off the request path with System.Threading.Channels. The response confirms acceptance while delivery continues asynchronously.',
+      'I used FusionCache and Redis to reduce repeated reads, separated SQL Server reporting from transactional work, and added rate limits to keep request bursts manageable.',
+    ],
+    impact:'Response latency for key customers fell from 8.5s → 25ms (-99.5%). The API serves 30M+ requests per day on average and handled 40M+ on Black Friday.',
+    slug:'kavenegar-public-api',
+  },
+  {
+    id:'delivery', label:'Delivery', title:'Delivery Pipeline & Webhook Platform',
+    problem:'Polling the database for delivery updates created repeated reads. At peak load, workers exhausted available channels. Webhook delivery also depended on how quickly each customer endpoint responded.',
+    architecture:[
+      'I replaced polling with RabbitMQ and coordinated worker concurrency to keep channel usage bounded. Backpressure lets workers absorb bursts without overwhelming downstream services.',
+      'Kafka separates webhook producers from delivery workers. Workers consume partitions in parallel, schedule automated retries, check endpoint health and prevent duplicate deliveries.',
+    ],
+    impact:'The change resolved channel exhaustion under peak load. Webhook delivery capacity can now grow independently of the services publishing events.',
+    slug:'kafka-webhook-infrastructure',
+  },
+  {
+    id:'platform', label:'Platform', title:'Monolith Decomposition, Abuse Prevention & Observability',
+    problem:'Applications duplicated integration logic as the monolith grew. Traffic protection needed to work consistently across services, and API timing alone could not explain slow delivery.',
+    architecture:[
+      'I extracted standalone services and shared internal NuGet SDKs to keep service contracts in one place. I added xUnit regression tests to CI/CD for response formats, error handling and service behavior.',
+      'I improved traffic protection across services with consistent rate controls, abuse mitigation and safeguards for unusual traffic patterns.',
+      'OpenTelemetry traces follow requests across services. Prometheus and Grafana expose queue growth and p95/p99 latency alerts, while ELK provides the logs needed to investigate individual failures.',
+    ],
+    impact:'We moved shared functionality out of the monolith into modular services. Automated test coverage rose from 0% to 60%+, and traces help distinguish a worker backlog from a slow provider.',
+    slug:'platform-engineering',
+  },
+];
+---
+<Site title="Systems" description="Four .NET architecture case studies covering high-throughput APIs, resilient outbound messaging, asynchronous delivery and observability.">
+  <article class="editorial">
+    <h1>Systems & Architecture</h1>
+    <aside aria-label="System shortcuts">
+      {cases.map(item => <a href={`#${item.id}`}>{item.label}</a>)}
+      <a href="#resiliency">Resiliency</a>
+    </aside>
+    {cases.map(item =>
+      <section id={item.id}>
+        <div class="meta">{item.id === 'platform' ? 'PLATFORM' : 'CORE REVENUE'}</div>
+        <h2>{item.title}</h2>
+        <dl>
+          <div><dt>Problem</dt><dd>{item.problem}</dd></div>
+          <div><dt>Architecture</dt><dd>{item.architecture.map(text => <p>{text}</p>)}</dd></div>
+          <div><dt>Impact</dt><dd><strong>{item.impact}</strong></dd></div>
+        </dl>
+        <a class="link" href={`/work/${item.slug}/`}>Implementation notes →</a>
+      </section>
+    )}
+    <section id="resiliency">
+      <h2>Resiliency Patterns in Practice</h2>
+      <div class="patterns grid sm:grid-cols-2 lg:grid-cols-3">
+        {patterns.map(([title, detail]) =>
+          <div>
+            <h3>{title}</h3>
+            <p>{detail}</p>
+          </div>
+        )}
+      </div>
+    </section>
+  </article>
+</Site>
+<style>
+  aside { position:sticky; top:75px; z-index:2; background:var(--bg); display:flex; gap:28px; font-size:.9rem; font-weight:550; border-block:1px solid var(--rule) }
+  aside a { padding:14px 0 }
+  section { scroll-margin-top:calc(5rem + 54px) }
+  aside + section { border:0 }
+  .patterns { gap:1px; border:1px solid var(--rule); border-radius:12px; overflow:hidden; background:var(--rule) }
+  .patterns > div { background:#fff; padding:clamp(16px,2vw,22px) }
+  :global([data-theme=dark]) .patterns > div { background:#111113 }
+  .patterns h3 { font-size:1rem; text-wrap:balance }
+  .patterns p { margin-top:8px; font-size:.9rem; line-height:1.55 }
+  @media(min-width:640px) and (max-width:1023px) {
+    .patterns > div:last-child { grid-column:1/-1 }
+  }
+  @media(max-width:710px) { aside { top:89px; gap:6px; justify-content:space-between; font-size:.76rem } }
+</style>

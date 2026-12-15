@@ -1,0 +1,34 @@
+---
+import { Activity, Timer, Send, FlaskConical } from '@lucide/astro';
+
+const metrics = [
+  [Activity, '40M+', 'Peak daily requests', 'Black Friday · 30M+ avg'],
+  [Timer, '8.5s → 25ms', 'Latency drop', 'Key workloads · -99.5%'],
+  [Send, '100%', 'Outbound traffic', 'Migrated to .NET 9'],
+  [FlaskConical, '0% → 60%+', 'Automated tests', 'xUnit · CI/CD'],
+] as const;
+---
+<dl aria-label="Kavenegar impact" class="metrics grid sm:grid-cols-4 rounded-xl border divide-y sm:divide-y-0 sm:divide-x">
+  {metrics.map(([Glyph,value,label,detail]) =>
+    <div>
+      <dt><Glyph size={14} stroke-width={1.6}/>{label}</dt>
+      <dd class="number">{value}</dd>
+      <dd>{detail}</dd>
+    </div>
+  )}
+</dl>
+<style>
+  .metrics { margin-top:24px; background:var(--surface); font-size:clamp(12px,1.38vw,14px) }
+  .metrics div { padding:clamp(14px,2.35vw,25px) }
+  .metrics dt { display:flex; flex-direction:column; align-items:flex-start; gap:8px; color:var(--body); font-weight:500 }
+  .metrics .number { font-size:clamp(19px,2.7vw,29px); color:var(--ink); line-height:1.35; font-weight:650; letter-spacing:-.06em; margin:9px 0 3px }
+  .metrics dd:last-child { font-size:.94em }
+  @media(max-width:860px) {
+    .metrics div { padding:16px 10px }
+  }
+  @media(max-width:639px) {
+    .metrics div { display:grid; grid-template-columns:1fr auto; padding:14px 16px; row-gap:4px }
+    .metrics .number { grid-area:1/2/3/3; align-self:center; margin:0 }
+    .metrics dt { flex-direction:row; align-items:center; gap:5px }
+  }
+</style>

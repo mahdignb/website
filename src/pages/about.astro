@@ -1,43 +1,31 @@
 ---
-import Career from '../components/Career.astro';
 import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import { hobbies, topics } from '../data/exploring';
+import '../styles/editorial.css';
 ---
-
-<Site
-  title="About"
-  description="Mahdi Ghanbari’s work in communications infrastructure, healthcare software and robotics, from robotic soccer to his role as Senior Backend Engineer (Technical Fellow) at Kavenegar."
->
-  <article class="page">
-    <p class="eyebrow">About me</p>
-    <h1>Mahdi Ghanbari</h1>
-    <p class="lead">
-      I’m a Senior Backend Engineer. I’ve worked in software for{' '}
-      <span class="number">6+</span> years, from writing C# for soccer robots to running messaging services in
-      production.
-    </p>
-    <div class="editorial">
-      <h2 id="principles">Engineering philosophy</h2>
-      <ul class="list-disc pl-4 space-y-3">
-        <li>
-          Plan for sustained demand. A queue can absorb a spike, but how quickly can workers clear the
-          backlog?
-        </li>
-        <li>
-          Measure what customers experience. An average can hide requests that take seconds longer than the
-          rest.
-        </li>
-        <li>Plan for a timeout before deciding when to retry a message.</li>
-        <li>
-          Stay involved after deployment. Use alerts, logs and traces to see how the system behaves under real
-          traffic.
-        </li>
-        <li>
-          Use code reviews to explain the trade-offs behind a decision and help the next person maintain it.
-        </li>
-      </ul>
-    </div>
-    <div class="mt-16">
-      <Career />
-    </div>
+<Site title="About" description="Mahdi Ghanbari’s interests in software reliability, applied AI, systems thinking and psychology.">
+  <article class="editorial">
+    <h1>About me</h1>
+    <div class="meta mb-5">Robotics → Healthcare → Messaging → AI</div>
+    <p class="lead">Six years building reliable .NET backends across robotics, healthcare platforms, and high-throughput distributed messaging—now paired with graduate research in artificial intelligence.</p>
+    <p class="mb-8">I keep coming back to one question: what does a technical decision change for the person using the system? An API can respond in milliseconds while a customer still waits for a code. That gap is why I study reliability alongside business outcomes and the psychology behind how teams make decisions.</p>
+    <section id="exploring">
+      <h2>Currently Exploring</h2>
+      <dl>{topics.map(topic => <div><dt>{topic.short}</dt><dd>{topic.text}</dd></div>)}</dl>
+    </section>
+    <section>
+      <h2 class="with-icon"><Icon name="education"/>Education</h2>
+      <dl>
+        <div><dt>2024–Present</dt><dd>M.Sc. in Artificial Intelligence · Qazvin Islamic Azad University</dd></div>
+        <div><dt>2019–2023</dt><dd>B.Sc. in Computer Engineering · Qazvin Islamic Azad University</dd></div>
+      </dl>
+    </section>
+    <section>
+      <h2>Off the Clock</h2>
+      <div class="flex flex-wrap gap-6">{hobbies.map(([icon,name]) =>
+        <span class="with-icon"><Icon name={icon}/>{name === 'Reading' ? 'Reading non-fiction' : name === 'Gaming' ? 'Video games' : name}</span>)}
+      </div>
+    </section>
   </article>
 </Site>

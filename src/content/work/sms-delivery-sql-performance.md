@@ -6,7 +6,7 @@ order: 1
 ---
 ## Where are messages waiting?
 
-At Kavenegar, we needed to process more bulk messages while keeping delivery reliable when a provider slowed down. Adding workers could help us drain a queue, but it could also put more pressure on a database already struggling to keep up.
+We needed to process more bulk messages while keeping delivery reliable when a provider slowed down. Adding workers could help us drain a queue, but it could also put more pressure on a database already struggling to keep up.
 
 I compared queue growth with database insertion rates and provider response times. If insert rates level off as the queue grows, I check for database contention. If writes keep up and provider response times climb, I look at the delivery route.
 

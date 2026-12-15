@@ -1,6 +1,6 @@
 ---
 title: Public API Modernization & Performance
-summary: Kavenegar’s public API averaged 30M+ requests a day and handled 40M+ on Black Friday. I migrated it from VB.NET to ASP.NET Core on .NET 8.
+summary: I migrated a public API from VB.NET to ASP.NET Core on .NET 8. It averaged 30M+ requests a day and handled 40M+ on Black Friday.
 tags: [API design, Compatibility, Regression testing]
 order: 2
 ---

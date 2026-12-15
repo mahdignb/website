@@ -15,7 +15,7 @@
     --sky: #0284c7;
     --healthy: #047857;
     --dot: #059669;
-    scroll-padding-top: 7rem;
+    scroll-padding-top: 1rem;
   }
   [data-theme=dark] {
     color-scheme: dark;
@@ -41,6 +41,7 @@
   table { border-collapse:collapse }
   body { background:var(--bg); color:var(--body); font: 1rem/1.65 system-ui,sans-serif; letter-spacing:-.012em }
   header { background:var(--bg); font-size:.9rem; font-weight:500 }
+  main [id],footer[id] { scroll-margin-top:5rem }
   h1,h2,h3,strong,dt { color:var(--ink); font-weight:620; line-height:1.25 }
   h1 { font-size:clamp(2rem,5vw,2.75rem); letter-spacing:-.05em; text-wrap:balance }
   h2 { font-size:clamp(1.5rem,3vw,1.8rem); letter-spacing:-.04em }
@@ -58,21 +59,21 @@ main.frame { padding-block:clamp(36px,5vw,60px) }
 .with-icon { display:inline-flex; align-items:center; gap:6px }
 .with-icon:is(:hover,:focus-visible) .glyph,
 .entry:hover h3 .glyph, .heading:hover .glyph { color:var(--sky) }
-@media (prefers-reduced-motion:no-preference) {
-  .glyph { transition:color 150ms }
-}
 header .frame, .brand, nav { display:flex; align-items:center }
 header .frame { height:74px; gap:26px }
 .brand { margin-right:auto; gap:10px; font-size:18px; font-weight:665; letter-spacing:-.04em; color:var(--ink) }
-nav { gap:32px; height:100% }
-nav a { display:flex; align-items:center; height:100% }
-nav [aria-current] { border-bottom:2px solid var(--sky); padding-top:2px }
+nav { gap:clamp(16px,2.4vw,28px); height:100% }
+nav a { display:flex; align-items:center; height:100%; position:relative }
+nav [aria-current=page]::after { content:''; position:absolute; inset:auto 0 -1px; height:2px; background:var(--sky) }
 #theme { display:grid; place-items:center; width:36px; height:36px; margin-right:-8px }
 #theme:hover { color:var(--accent) }
 [data-theme=dark] #theme svg:first-child, html:not([data-theme=dark]) #theme svg:last-child { display:none }
-@media(max-width:620px) {
+@media(max-width:710px) {
   header .frame { height:auto; flex-wrap:wrap; gap:0; padding-top:10px }
-  nav { order:3; width:100%; justify-content:space-between; height:42px; gap:8px }
+  nav { order:3; width:100%; justify-content:space-between; height:42px; gap:6px; font-size:clamp(.75rem,2.9vw,.9rem) }
+}
+@media(max-width:460px) {
+  header .frame { padding-inline:14px }
 }
 .heading { display:flex; align-items:center; gap:12px; margin-bottom:22px }
 .link { display:inline-flex; align-items:center; gap:6px; color:var(--accent); font-weight:500; font-size:.91rem }
@@ -86,20 +87,29 @@ nav [aria-current] { border-bottom:2px solid var(--sky); padding-top:2px }
   .entry:hover::after { opacity:.55 }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .entry,button { transition:transform 150ms }
+  html { scroll-behavior:smooth }
+  a.entry:not(.reveal *),#theme { transition:transform 150ms }
   .entry::after { transition:opacity 150ms }
   @media (hover:hover) {
-    .entry:hover,button:hover { transform:translateY(-2px) }
+    a.entry:not(.reveal *):hover,#theme:hover { transform:translateY(-2px) }
   }
-  button:active { transform:translateY(0) }
+  #theme:active { transform:translateY(0) }
+}
+.reveal { height:100%; min-height:2rem }
+.reveal .entry { height:100% }
+@media (scripting:none), (prefers-reduced-motion:reduce) {
+  .reveal { opacity:1 !important; transform:none !important }
+}
+.connect { padding-block:40px; min-height:120px }
+.connect strong { font-size:1.04rem; letter-spacing:-.025em }
+.copy { display:grid; align-items:center; width:68px; height:36px; padding-left:5px }
+.copy span { grid-area:1/1; display:flex; align-items:center; gap:4px; font-size:13px }
+.copy:hover { color:var(--accent) }
+.success { color:var(--healthy) }
+@media(max-width:690px) {
+  .connect { flex-direction:column; align-items:flex-start }
 }
 .number,.meta,.eyebrow { @apply font-mono tabular-nums }
 .meta,.eyebrow { font-size:.8125rem; font-weight:400; color:var(--body) }
 .page h1 { margin:1rem 0 1.5rem }
 .lead { font-size:1.125rem; margin-bottom:2rem; max-width:76ch }
-.editorial { display:grid; gap:1rem; border-top:1px solid var(--rule); padding:1.75rem 0 }
-.editorial h2 { font-size:1.3rem }
-.editorial a { color:var(--accent); text-decoration:underline; text-underline-offset:3px }
-@media(min-width:760px) {
-  .editorial { grid-template-columns:30% 1fr; gap:3rem }
-}

@@ -35,7 +35,7 @@
     <path stroke-dasharray="3 5" d="M52 240 206 163 M375 366 198 278 M439 207 280 286 M73 158 236 76" />
   </g>
   <!-- Coffee -->
-  <g transform="translate(450 85)">
+  <g class="lift" transform="translate(450 85)">
     <ellipse rx="45" ry="22" cy="61" fill="currentColor" opacity=".09" stroke="none" />
     <ellipse rx="41" ry="19" cy="58" fill="var(--shade)" />
     <ellipse rx="41" ry="19" cy="55" fill="var(--edge)" />
@@ -68,7 +68,8 @@
       <path d="M62 33h30m8 0h22M62 42h23M90 59h35m8 0h14M72 68h5M98 77h26m7 0h45M82 86h26m8 0h16M72 95h6M62 104h5"/>
       <path stroke="var(--signal)" d="M20 60h22M130 33h28M94 42h37M62 59h20M82 77h8M140 86h28"/>
     </g>
-    <path d="M51 112H227" stroke="#52525b"/>
+    <rect x="11" y="84" width="211" height="31" rx="5" fill="#222831" stroke="#475568"/>
+    <text x="116" y="104" text-anchor="middle" fill="var(--signal)" stroke="none" font-family="system-ui" font-weight="600" font-size="13">API → Transmitter → Queues</text>
     <path stroke="var(--signal)" stroke-width="2.4" d="M60 138h14l4-7 6 6 8-2 4-13 6 20 7-10 5 4h16l8-5 5 3 7-11 5 14 9-5h12l6-3 4 5 9-14 5 14h17"/>
     <path d="M14 155H218" stroke="#09090b" stroke-width="4" />
   </g>
@@ -100,7 +101,7 @@
   <path d="M151 311l12 6m6 3 7 3m7 4 7 3" stroke-width="3" />
   <path d="M212 341l8 4" stroke="var(--signal)" stroke-width="3" />
   <!-- Reading stack and ribbon -->
-  <g transform="translate(14 338) scale(.89)">
+  <g class="lift" transform="translate(14 338) scale(.89)">
     <path d="M-6 6 72-30 170 19 96 58Z" fill="currentColor" opacity=".12" stroke="none" />
     <use href="#book" color="var(--edge)" />
     <use href="#book" transform="translate(4 -17)" color="var(--sky)" />
@@ -112,7 +113,7 @@
     </g>
   </g>
   <!-- Mouse -->
-  <g transform="translate(482 336)">
+  <g class="lift" transform="translate(482 336)">
     <ellipse cy="7" rx="40" ry="18" transform="rotate(23)" fill="currentColor" opacity=".11" stroke="none" />
     <path d="M-33-8C-43-24-10-41 16-23L35-8C54 17 21 30-2 17Q-28 3-33-8Z" fill="var(--shade)" />
     <path d="M-33-13C-43-29-10-43 16-28L35-13C54 12 21 25-2 12Q-28-2-33-13Z" fill="url(#mug)" />
@@ -121,6 +122,10 @@
   </g>
 </svg>
 <style is:global>
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .desk .lift { transition:translate var(--entrance) }
+    .desk .lift:hover { translate:0 -6px }
+  }
   .desk {
     --line: #35353c;
     --paper: #fff;

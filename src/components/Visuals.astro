@@ -1,0 +1,130 @@
+---
+import Icon from './Icon.astro';
+import ImpactMetrics from './ImpactMetrics.astro';
+import KavenegarLogo from './KavenegarLogo.astro';
+import Gauge from './motion/Gauge';
+import Reveal from './motion/Reveal';
+import { hobbies, topics } from '../data/exploring';
+const trust = [
+  ['shield','Traffic Protection'],['layers','Abuse Mitigation'],['server','Edge Rate Controls'],['activity','Anomaly Guardrails'],
+  ['telemetry','OpenTelemetry'],['prometheus','Prometheus'],['grafana','Grafana'],['elastic','ELK'],
+] as const;
+const jobs = [
+  ['mrl','2019–2020','MRL SSL','Robotics','C# / .NET',['dotnet','code','compass']],
+  ['rsyntech','2021–2023','RSYNTECH','Healthcare','.NET Core · CQRS · EF Core · Hangfire',['dotnet','api','data','server']],
+  ['kavenegar','2023–Present','Kavenegar','Messaging','SWE → Senior → Technical Fellow',['dotnet','redis','rabbit','kafka']],
+] as const;
+const stack = [
+  ['Backend',[['dotnet','C#'],['code','.NET 8/9'],['api','ASP.NET Core'],['data','EF Core'],['go','Go (Familiar)']]],
+  ['Data & Brokers',[['sql','SQL Server'],['postgres','PostgreSQL'],['redis','Redis'],['layers','FusionCache'],['kafka','Kafka'],['rabbit','RabbitMQ']]],
+  ['Resiliency',[['shield','Polly'],['layers','Token / Leaky Bucket'],['activity','Fixed Window'],['webhooks','Channels'],['api','CQRS']]],
+  ['Observability & Infra',[['telemetry','OpenTelemetry'],['prometheus','Prometheus'],['grafana','Grafana'],['elastic','Elasticsearch'],['shield','xUnit'],['docker','Docker'],['linux','Linux'],['gitlab','GitLab CI/CD'],['kubernetes','Kubernetes (Familiar)']]],
+] as const;
+---
+<section>
+  <h2 class="heading">Platform & Quality</h2>
+  <div class="grid md:grid-cols-2 gap-4">
+    <a class="entry tile" href="/systems/#platform">
+      <h3>Architecture & Tests</h3>
+      <div class="split">
+        <span class="with-icon"><Icon name="layers"/>Monolith</span> →
+        <span class="with-icon"><Icon name="server"/>Modular Services</span>
+      </div>
+      <div class="flex flex-wrap justify-between gap-2 font-mono">
+        <strong>Test coverage</strong><strong class="success">0% → 60%+ xUnit</strong>
+      </div>
+      <Gauge client:visible />
+    </a>
+    <Reveal client:visible lift>
+      <a class="entry tile" href="/systems/#platform">
+        <h3>Abuse Prevention & Observability</h3>
+        <div class="nodes">
+          {trust.map(([icon,name]) => <span class="with-icon"><Icon name={icon} size={14}/>{name}</span>)}
+        </div>
+      </a>
+    </Reveal>
+  </div>
+</section>
+<section>
+  <h2 class="heading">Career <span class="meta">2019 → Present</span></h2>
+  <div class="tiles arc">
+    {jobs.map(([id,years,company,domain,role,icons],i) =>
+      <Reveal lift delay={i*.05} client:visible>
+        <a class="entry tile" href={`/experience/#${id}`}>
+          <h3>{domain}</h3>
+          <div class="flex items-center justify-between gap-1">
+            <span class="meta with-icon">{id === 'kavenegar' && <KavenegarLogo />}{company}</span>
+            <small>{years}</small>
+          </div>
+          <div>{role}</div>
+          <div class="flex gap-3 mt-auto">{icons.map(name => <Icon name={name}/>)}</div>
+        </a>
+      </Reveal>
+    )}
+  </div>
+  <ImpactMetrics />
+</section>
+<section>
+  <h2 class="heading">Stack & Curiosity</h2>
+  <Reveal client:visible>
+    <div class="stack">
+      {stack.map(([area,items]) =>
+        <div><strong>{area}</strong><div class="chips">
+          {items.map(([icon,name]) => <span class="with-icon"><Icon name={icon} size={14}/>{name}</span>)}
+        </div></div>
+      )}
+    </div>
+  </Reveal>
+  <div class="tiles mt-6">
+    <Reveal lift client:visible>
+      <a class="entry tile" href="/experience/#mentorship">
+        <h3 class="with-icon"><Icon name="education"/>Mentorship & Enablement</h3>
+        <div><strong class="number">50+</strong> Sessions</div>
+        <div><strong class="number">1,000+</strong> Minutes</div>
+        <div class="chips"><small>Code Reviews</small><small>Onboarding</small></div>
+        <span class="link mt-auto">Details →</span>
+      </a>
+    </Reveal>
+    <Reveal lift client:visible>
+      <a class="entry tile" href="/about/#exploring">
+        <h3 class="with-icon"><Icon name="compass"/>Always Learning</h3>
+        <div>Robotics → Healthcare → Messaging → AI</div>
+        <div class="chips"><small>M.Sc. AI</small>{topics.map(topic => <small>{topic.short}</small>)}</div>
+      </a>
+    </Reveal>
+    <Reveal lift client:visible>
+      <a class="entry tile" href="/about/">
+        <h3>Off the Clock</h3>
+        {hobbies.map(([icon,name]) => <span class="with-icon"><Icon name={icon}/>{name}</span>)}
+        <span class="link mt-auto">About me →</span>
+      </a>
+    </Reveal>
+  </div>
+</section>
+<style>
+  .tile { display:flex; flex-direction:column; gap:12px; font-size:.86rem }
+  .tile h3::after { content:'↗'; color:var(--accent); font-size:.85rem; margin-left:auto }
+  .tile h3 { display:flex; align-items:center }
+  .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:16px }
+  .arc { gap:28px }
+  .arc a::before { content:'→'; width:28px; position:absolute; top:45%; left:-29px; text-align:center }
+  .arc a[href$="mrl"]::before { content:none }
+  .number { font-size:1.55rem; letter-spacing:-.05em }
+  .nodes { display:grid; grid-template-columns:1fr 1fr; grid-auto-flow:column; grid-template-rows:repeat(4,1fr); gap:8px; flex:1 }
+  .nodes span,.chips span,small,.split span { background:var(--bg); border:1px solid var(--rule); border-radius:6px; padding:4px 8px; font-size:.8rem }
+  .chips { display:flex; flex-wrap:wrap; gap:7px }
+  .chips span { background:var(--surface) }
+  .split { display:flex; align-items:center; justify-content:space-evenly; gap:10px; flex:1 }
+  .stack { border-bottom:1px solid var(--rule) }
+  .stack > div { display:grid; grid-template-columns:170px 1fr; align-items:baseline; gap:12px; border-top:1px solid var(--rule); padding:16px 0; font-size:.9rem }
+  .tile :global(.gauge) { height:8px; background:var(--rule); border-radius:5px; overflow:hidden }
+  .tile :global(.gauge div) { height:100%; background:var(--dot) }
+  @media(max-width:900px) {
+    .tiles { grid-template-columns:1fr }
+    .arc a::before { top:-27px; left:45%; transform:rotate(90deg) }
+  }
+  @media(max-width:600px) {
+    .stack > div { grid-template-columns:1fr }
+    .nodes span { padding:5px; font-size:.74rem }
+  }
+</style>

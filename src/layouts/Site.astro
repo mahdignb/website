@@ -1,15 +1,17 @@
 ---
 import '../styles/global.css';
 import { getCollection } from 'astro:content';
-import { Sun, Moon, ArrowUpRight } from '@lucide/astro';
-import CopyEmail from '../components/CopyEmail.astro';
+import { Sun, Moon, ArrowUpRight, Clipboard, Check } from '@lucide/astro';
+import CopyEmail from '../components/motion/CopyEmail';
 import { isPublicWriting } from '../lib/writing';
 import { contacts } from '../links';
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
 const path = Astro.url.pathname;
-const navigation = ['Work', 'Now', 'About'];
-if ((await getCollection('writing', isPublicWriting)).length) navigation.push('Writing');
+const navigation = ['Home', 'Systems', 'Experience', 'About'];
+const writing = (await getCollection('writing', isPublicWriting)).length > 0;
+if (writing) navigation.push('Writing');
+const active = path.startsWith('/work/') ? 'systems' : path.split('/')[1] || 'home';
 ---
 <!doctype html>
 <html lang="en">
@@ -20,6 +22,7 @@ if ((await getCollection('writing', isPublicWriting)).length) navigation.push('W
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(path, Astro.site)} />
     <link rel="icon" href="/mark.svg" />
+    <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="Mahdi Ghanbari" />
     <script is:inline>
       const root = document.documentElement;
       const scheme = matchMedia('(prefers-color-scheme: dark)');
@@ -42,10 +45,8 @@ if ((await getCollection('writing', isPublicWriting)).length) navigation.push('W
           Mahdi Ghanbari
         </a>
         <nav aria-label="Main">
-          {navigation.map(label => {
-            const href = `/${label.toLowerCase()}/`;
-            return <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>;
-          })}
+          {navigation.map(label => <a href={label === 'Home' ? '/' : `/${label.toLowerCase()}/`}
+            aria-current={active === label.toLowerCase() ? 'page' : undefined}>{label}</a>)}
         </nav>
         <button id="theme" aria-label="Toggle color theme">
           <Moon size={18}/><Sun size={19}/>
@@ -61,8 +62,12 @@ if ((await getCollection('writing', isPublicWriting)).length) navigation.push('W
     </header>
     <main class="frame flex-1"><slot /></main>
     <footer class="frame" id="contact">
-      <div class="border-t py-7 flex flex-wrap items-center justify-between gap-4 text-sm">
-        <CopyEmail />
+      <div class="connect border-t flex flex-wrap items-center justify-between gap-4 text-sm">
+        <strong>Mahdi Ghanbari</strong>
+        <CopyEmail client:visible>
+          <Clipboard slot="icon" size={16}/>
+          <Check slot="check" size={16}/>
+        </CopyEmail>
         <div class="flex gap-5">
           {(['GitHub','LinkedIn'] as const).map(name =>
             <a class="with-icon" href={contacts[name]}>{name}<ArrowUpRight size={14}/></a>

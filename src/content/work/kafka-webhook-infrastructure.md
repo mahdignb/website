@@ -6,7 +6,7 @@ order: 3
 ---
 ## A burst and a busy day are different problems
 
-At Kavenegar, a customer’s endpoint might respond in milliseconds or take several seconds. If the service that produces an event waits for that response, a slow endpoint ties up resources the service needs for the next event.
+A customer’s endpoint might respond in milliseconds or take several seconds. If the service that produces an event waits for that response, a slow endpoint ties up resources the service needs for the next event.
 
 A queue can absorb a short burst. Sustained growth is harder. If events keep arriving faster than workers can deliver them, customers wait longer for every new webhook. We needed a way to increase delivery throughput as traffic grew.
 

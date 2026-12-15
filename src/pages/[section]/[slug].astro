@@ -19,7 +19,7 @@ const minutes = Math.max(1, Math.ceil((entry.body || '').split(/\s+/).length / 2
 ---
 <Site title={title} description={summary}>
   <article class="page">
-    <a class="link" href={`/${entry.collection}/`}><ArrowLeft size={16}/>{published ? 'Writing' : 'Core Revenue Systems'}</a>
+    <a class="link" href={published ? '/writing/' : '/systems/'}><ArrowLeft size={16}/>{published ? 'Writing' : 'Core Revenue Systems'}</a>
     <h1>{title}</h1>
     <p class="meta">
       {published && <time datetime={published.toISOString()}>{published.toISOString().slice(0,10)} · </time>}
@@ -29,3 +29,22 @@ const minutes = Math.max(1, Math.ceil((entry.body || '').split(/\s+/).length / 2
     <div class="prose dark:prose-invert"><Content /></div>
   </article>
 </Site>
+<script>
+  for (const code of document.querySelectorAll<HTMLElement>('.prose pre > code')) {
+    const button = document.createElement('button');
+    button.className = 'link';
+    button.textContent = 'Copy Code';
+    button.setAttribute('aria-live', 'polite');
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(code.innerText);
+        button.textContent = 'Copied';
+        setTimeout(() => button.textContent = 'Copy Code', 1500);
+      } catch {
+        window.getSelection()?.selectAllChildren(code);
+        button.textContent = 'Code selected';
+      }
+    };
+    code.parentElement!.before(button);
+  }
+</script>

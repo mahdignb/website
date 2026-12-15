@@ -1,92 +1,74 @@
 ---
 import Site from '../layouts/Site.astro';
-import Projects from '../components/Projects.astro';
-import Career from '../components/Career.astro';
+import CoreStrengths from '../components/CoreStrengths.astro';
+import Pipeline from '../components/motion/Pipeline';
+import Visuals from '../components/Visuals.astro';
 import Icon from '../components/Icon.astro';
 import Desk from '../components/Desk.astro';
-import { ArrowDown, Activity, Timer, Send, FlaskConical } from '@lucide/astro';
-import { contacts } from '../links';
+import Hero from '../components/motion/Hero';
+import { spring } from 'motion/react';
+import { ArrowRight, Compass } from '@lucide/astro';
 
-const metrics = [
-  [Activity, '40M+', 'Peak daily requests', 'Black Friday · 30M+ avg'],
-  [Timer, '8.5s → 25ms', 'Latency drop', 'Key customers · -99.5%'],
-  [Send, '100%', 'Outbound traffic', 'Migrated to .NET 9'],
-  [FlaskConical, '0% → 60%+', 'Automated tests', 'xUnit · CI/CD'],
-] as const;
-const capabilities = [
-  ['server', 'Revenue-Critical Backend', '40M+ peak requests/day on .NET 8/9 APIs, System.Threading.Channels, SQL Server tuning, FusionCache and replicated Redis.'],
-  ['shield', 'Resiliency & Rate Limiting', 'Polly bulkheads, breakers, retries with jitter, fallbacks, token/leaky buckets and fixed windows.'],
-  ['layers', 'Legacy Modernization', 'Zero-downtime VB.NET and .NET rewrites, 560k+ lines decoupled, shared NuGet SDKs.'],
-  ['activity', 'Observability & Mentorship', 'OpenTelemetry, Prometheus, Grafana, ELK, Redis Lua abuse checks and 50+ sessions (1,000+ mins).'],
-] as const;
+// Generate Motion's easing at build time so the entrance starts before idle hydration.
+const entrance = spring({ keyframes: [0, 1], stiffness: 300, damping: 28 }).toString();
+
 ---
-<Site title="Senior Backend Engineer" description="Mahdi Ghanbari, Senior Backend Engineer and Technical Fellow at Kavenegar. Revenue-critical .NET APIs averaging 30M+ daily requests, with a 40M+ Black Friday peak.">
-  <div class="space-y-14 sm:space-y-16">
-    <section>
-      <div class="hero">
-        <div>
-          <h1>Mahdi Ghanbari</h1>
-          <p class="role">Senior Backend Engineer <span>Technical Fellow @ Kavenegar</span></p>
-          <p class="intro">I’ve spent 6+ years building high-throughput distributed systems in .NET. At Kavenegar, I modernize revenue-critical services and keep APIs fast and messaging reliable at scale.</p>
-          <div class="actions">
-            <a class="with-icon" href={contacts.GitHub}><Icon name="github"/>GitHub</a>
-            <a class="with-icon" href={contacts.LinkedIn}><Icon name="linkedin"/>LinkedIn</a>
-            <a class="with-icon jump" href="#experience">Experience <ArrowDown size={15}/></a>
-          </div>
-        </div>
-        <div class="visual"><Desk /></div>
-      </div>
-      <dl class="metrics grid sm:grid-cols-4 rounded-xl border divide-y sm:divide-y-0 sm:divide-x">
-        {metrics.map(([Glyph,value,label,detail]) =>
-          <div>
-            <dt><Glyph size={17} stroke-width={1.6}/>{label}</dt>
-            <dd class="number">{value}</dd>
-            <dd>{detail}</dd>
-          </div>
-        )}
-      </dl>
+<Site title="Senior Backend Engineer" description="Mahdi Ghanbari builds resilient distributed systems in .NET, from APIs handling 40M+ daily requests at peak to asynchronous messaging and delivery pipelines.">
+    <section class="intro-block" style={{'--entrance': entrance}}>
+      <Hero client:idle>
+        <h1 slot="heading">Mahdi Ghanbari</h1>
+        <div slot="role" class="role">Senior Backend Engineer <span>Distributed Systems (.NET)</span></div>
+        <div slot="bio" class="intro">Engineering high-throughput, resilient distributed systems in .NET.</div>
+        <Icon slot="github" name="github"/>
+        <Icon slot="linkedin" name="linkedin"/>
+        <ArrowRight slot="arrow" size={15}/>
+        <Desk slot="visual" />
+      </Hero>
+      <a class="mindset rounded-xl border px-5 py-3.5" href="/about/">
+        <Compass size={15} class="glyph" aria-hidden="true"/>
+        <span>Always learning—staying curious across distributed systems, AI, and the craft of reliable software.</span>
+        <span class="traits">Curious · Systems Thinking · Continuous Learner</span>
+      </a>
     </section>
-    <section id="capabilities">
-      <h2 class="heading">Core Capabilities</h2>
-      <div class="grid sm:grid-cols-2 gap-4">
-        {capabilities.map(([icon,title,text]) =>
-          <article class="entry">
-            <h3 class="flex items-center gap-2"><Icon name={icon}/>{title}</h3>
-            <p class="mt-2 text-[.96rem] leading-relaxed">{text}</p>
-          </article>
-        )}
-      </div>
-    </section>
+  <div class="space-y-20 sm:space-y-24 pt-8">
+    <CoreStrengths />
     <section id="systems">
-      <h2 class="heading">Core Revenue Systems</h2>
-      <Projects />
+      <h2 class="heading">Systems Architecture</h2>
+      <Pipeline client:visible>
+        <Icon name="api" slot="api"/><Icon name="send" slot="transmitter"/><Icon name="webhooks" slot="delivery"/>
+        <Icon name="shield" slot="shield"/><Icon name="layers" slot="layers"/><Icon name="data" slot="data"/>
+        <Icon name="server" slot="cache"/><Icon name="activity" slot="stream"/><Icon name="webhooks" slot="broker"/>
+      </Pipeline>
     </section>
-    <Career />
+    <Visuals />
   </div>
 </Site>
-<style>
-  .hero { display:grid; grid-template-columns:55% 45%; align-items:center; margin-bottom:clamp(32px,5vw,58px) }
-  .visual :global(img) { width:100%; height:auto; border-radius:12px }
-  h1 { font-size:clamp(40px,6vw,62px); font-weight:680; letter-spacing:-.055em; line-height:1.08 }
-  .role { color:var(--ink); margin-top:14px; font-size:clamp(15px,1.65vw,17px); font-weight:560; letter-spacing:-.02em; padding-left:19px; position:relative }
-  .role::before { content:''; position:absolute; top:.62em; left:1px; width:8px; height:8px; background:var(--dot); border-radius:50% }
-  .role span { color:var(--body); font-weight:460; white-space:nowrap }
-  .role span::before { content:'·'; margin:0 6px 0 2px }
-  .intro { font-size:clamp(16px,1.7vw,18px); line-height:1.7; max-width:94%; margin:20px 0; text-wrap:pretty }
+<style is:global>
+  main.frame:has(.intro-block) { padding-top:0 }
+  .intro-block { padding-top:3rem }
+  @media(min-width:1024px) { .intro-block { padding-top:4rem } }
+  .mindset { display:flex; align-items:center; gap:10px; background:var(--surface); margin-top:1.5rem; font-size:.875rem; line-height:1.5 }
+  [data-theme=dark] .mindset { background:rgb(24 24 27 / .4) }
+  .traits { margin-left:auto; font-size:.75rem; white-space:nowrap; color:var(--body) }
+  .mindset:hover .glyph { color:var(--sky) }
+  @media(max-width:1023px) { .traits { display:none } }
+  .hero { display:grid; grid-template-columns:55% 45%; align-items:center; min-height:300px }
+  .visual { aspect-ratio:560/412; width:100% }
+  .visual img { width:100%; height:100%; object-fit:cover; border-radius:12px }
+  .hero h1 { font-size:clamp(36px,6vw,48px); font-weight:600; letter-spacing:-.045em; line-height:1.08 }
+  .hero .role { color:var(--ink); margin-top:14px; font-size:clamp(15px,1.65vw,17px); font-weight:560; letter-spacing:-.02em; padding-left:19px; position:relative }
+  .hero .role::before { content:''; position:absolute; top:.62em; left:1px; width:8px; height:8px; background:var(--dot); border-radius:50% }
+  .hero .role span { color:var(--body); font-weight:460; white-space:nowrap }
+  .hero .role span::before { content:'·'; margin:0 6px 0 2px }
+  .intro { font-size:clamp(14px,1.5vw,16px); margin:18px 0; text-wrap:pretty }
   .actions { display:flex; gap:clamp(14px,2vw,25px); color:var(--ink); font-size:.92rem; font-weight:550 }
   .actions a { min-height:40px; gap:8px }
   .jump { color:var(--body); position:relative; padding-left:clamp(14px,2vw,25px) }
   .jump::before { content:''; position:absolute; height:18px; left:0; border-left:1px solid var(--rule) }
   .jump:hover { color:var(--accent) }
-  .metrics { background:var(--surface); font-size:clamp(12px,1.38vw,14px) }
-  .metrics div { padding:clamp(14px,2.35vw,25px) }
-  .metrics dt { display:flex; align-items:center; gap:8px; color:var(--body); font-weight:500 }
-  .metrics .number { font-size:clamp(19px,2.7vw,29px); color:var(--ink); line-height:1.35; font-weight:650; letter-spacing:-.06em; margin:9px 0 3px }
-  .metrics dd:last-child { font-size:.94em }
   @media(max-width:860px) {
-    .role span { display:block }
-    .role span::before { content:none }
-    .metrics div { padding:16px 10px }
+    .hero .role span { display:block }
+    .hero .role span::before { content:none }
   }
   @media(max-width:740px) {
     .hero { display:block }
@@ -96,12 +78,16 @@ const capabilities = [
     .actions a { gap:5px }
   }
   @media(max-width:639px) {
-    .metrics div { display:grid; grid-template-columns:1fr auto; padding:14px 16px; row-gap:4px }
-    .metrics .number { grid-area:1/2/3/3; align-self:center; margin:0 }
-    .metrics dt { gap:5px }
+    .actions { gap:10px; font-size:.8rem }
+    .jump { padding-left:10px }
   }
   @media (prefers-reduced-motion:no-preference) {
-    .hero { animation:enter 280ms cubic-bezier(.16,1,.3,1) }
+    .identity > div { animation:enter var(--entrance) backwards }
+    .identity > div:nth-child(2) { animation-delay:50ms }
+    .identity > div:nth-child(3) { animation-delay:100ms }
+    .identity > div:nth-child(4) { animation-delay:150ms }
+    .hero .role::before { animation:breathe 2.4s ease-in-out }
   }
-  @keyframes enter { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:translateY(0) } }
+  @keyframes enter { from { opacity:0; transform:translateY(12px) } to { opacity:1; transform:translateY(0) } }
+  @keyframes breathe { 50% { opacity:.4 } }
 </style>

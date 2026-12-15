@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+import Reveal from './motion/Reveal';
+
+const strengths = [
+  ['api', 'High-Throughput APIs', 'Low-latency .NET services at scale'],
+  ['shield', 'Resiliency Engineering', 'Fault isolation, rate limits & failover'],
+  ['webhooks', 'Event-Driven Messaging', 'Reliable async pipelines & backpressure'],
+  ['data', 'Data & Performance', 'Query tuning, caching & read scaling'],
+  ['layers', 'Legacy Modernization', 'Incremental rewrites & modular architecture'],
+  ['activity', 'Observability & Testing', 'Telemetry, alerting & automated CI quality'],
+] as const;
+---
+<section id="strengths">
+  <h2 class="heading">Core Strengths</h2>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-4">
+    {strengths.map(([icon, title, summary]) =>
+      <Reveal lift client:visible>
+        <article class="entry">
+          <h3 class="flex items-center gap-2 text-base"><Icon name={icon}/>{title}</h3>
+          <div class="mt-2">{summary}</div>
+        </article>
+      </Reveal>
+    )}
+  </div>
+</section>
+<style>
+  .entry { padding:1rem; font-size:.8125rem; line-height:1.45 }
+  @media(min-width:640px) { .entry { padding:1.25rem } }
+</style>

@@ -1,0 +1,74 @@
+---
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import ImpactMetrics from '../components/ImpactMetrics.astro';
+import KavenegarLogo from '../components/KavenegarLogo.astro';
+import { contacts } from '../links';
+import '../styles/editorial.css';
+
+const highlights = [
+  ['server', 'Backend & Performance', 'I build async .NET pipelines, cache frequent reads, and tune SQL Server and EF Core queries.'],
+  ['shield', 'Distributed Reliability', 'I use RabbitMQ and Kafka for messaging, set rate limits, and compose Polly resilience pipelines.'],
+  ['layers', 'Modernization & Architecture', 'I break up monoliths using Clean Architecture, CQRS, and shared SDKs.'],
+  ['activity', 'Observability & Quality', 'I trace requests with OpenTelemetry, investigate failures with Grafana and ELK, and run xUnit tests in CI/CD.'],
+  ['education', 'Mentorship & Enablement', 'I onboard engineers, review code, and have led 50+ mentorship sessions (1,000+ minutes).'],
+] as const;
+---
+<Site title="Experience" description="Mahdi Ghanbari’s engineering career in robotics, healthcare and messaging, and his work mentoring developers.">
+  <article class="editorial">
+    <h1>Experience</h1>
+    <p class="lead">6+ years designing, modernizing, and scaling backend systems across robotics, healthcare, and high-throughput messaging.</p>
+    <div class="mb-10">
+      <h2>Engineering Strengths</h2>
+      <div class="grid md:grid-cols-2 gap-3 md:[&>:last-child]:col-span-2">
+        {highlights.map(([icon, title, summary]) =>
+          <div class="entry">
+            <h3 class="flex items-center gap-2 text-base"><Icon name={icon}/>{title}</h3>
+            <p class="mt-2 text-sm">{summary}</p>
+          </div>
+        )}
+      </div>
+    </div>
+    <section id="kavenegar">
+      <div class="meta">Nov 2023 – Present</div>
+      <h2 class="flex items-center gap-2"><KavenegarLogo />Kavenegar</h2>
+      <strong>Software Engineer → Senior Software Engineer → Senior Backend Engineer (Technical Fellow)</strong>
+      <ul>
+        <li>Migrated 100% of outbound messaging to a .NET 9 service.</li>
+        <li>Combined Polly circuit breakers, workload isolation and rate limiting to keep messages moving during provider slowdowns.</li>
+        <li>Rebuilt the public API in .NET 8. It served 40M+ Black Friday requests, and response times for key customers fell from 8.5s to 25ms.</li>
+        <li>Replaced delivery polling with RabbitMQ workers and added scheduled retries and duplicate prevention to Kafka webhooks.</li>
+        <li>Split the monolith into modular services and extracted shared NuGet SDKs.</li>
+        <li>Raised automated test coverage from 0% to 60%+ with xUnit in CI/CD and added p95/p99 latency alerts.</li>
+      </ul>
+      <a class="link mt-5" href="/systems/">Explore the architecture →</a>
+      <ImpactMetrics />
+    </section>
+    <section id="rsyntech">
+      <div class="meta">Jul 2021 – Nov 2023 · 2 yrs 5 mos</div>
+      <h2>RSYNTECH</h2>
+      <strong>Back-End Developer</strong>
+      <ul>
+        <li>Built .NET Core healthcare APIs with CQRS, Clean Architecture and MediatR. Documented the endpoints in Markdown.</li>
+        <li>Designed schemas, ran CLI migrations, tuned EF Core queries and automated database backups and deployments.</li>
+        <li>Scheduled recurring jobs with Hangfire and added structured logging to diagnose business logic failures.</li>
+        <li>Practiced TDD with xUnit, worked with front-end engineers on API contracts and mentored junior developers through code reviews.</li>
+      </ul>
+    </section>
+    <section id="mrl">
+      <div class="meta">Oct 2019 – Mar 2020 · 6 mos</div>
+      <h2>MRL SSL</h2>
+      <strong>C# Developer</strong>
+      <ul>
+        <li>Built modular C#/.NET components for the MRL Small Size League (SSL) robotics platform.</li>
+        <li>Learned application design by integrating software components with teammates in an academic research group.</li>
+      </ul>
+    </section>
+    <section id="mentorship">
+      <div class="meta">50+ sessions · 1,000+ minutes</div>
+      <h2>Mentorship & Enablement</h2>
+      <p>I help junior engineers get started through onboarding sessions and code reviews. We work through the tradeoffs behind a change, from how to test it to how it might fail in production. Shared internal NuGet SDKs give new developers a working example of how our services fit together.</p>
+      <a href={contacts.LinkedIn} class="link mt-5">LinkedIn ↗</a>
+    </section>
+  </article>
+</Site>
