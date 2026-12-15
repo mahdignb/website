@@ -15,8 +15,8 @@ const decisions = [
     cost: 'Receiving an ID and confirming that a write succeeded are different guarantees. A write that fails later needs a way to be detected and handled.',
     outcome:
       'With asynchronous processing and backend optimization, response time for key customers fell to 25 ms. That figure measures the wait for the response.',
-    link: '/#response-time',
-    action: 'Replay the request path',
+    link: '/writing/incidents/#response',
+    action: 'Read the latency walkthrough',
   },
   {
     id: 'webhooks',
@@ -30,8 +30,8 @@ const decisions = [
     cost: 'A consumer group can only put as many readers to work as it has partitions. Uneven traffic can leave one reader overloaded even while another is idle.',
     outcome:
       'We could add delivery capacity as demand grew without changing event producers. Automatic retries improved reliability when endpoints were unavailable.',
-    link: '/work/kafka-webhook-infrastructure/#webhooks',
-    action: 'Simulate a traffic spike',
+    link: '/work/kafka-webhook-infrastructure/',
+    action: 'Read the webhook case study',
   },
   {
     id: 'routing',
@@ -45,8 +45,8 @@ const decisions = [
     cost: 'Switching too eagerly can move healthy traffic unnecessarily. A timeout can also leave acceptance uncertain, so retrying blindly risks duplicate deliveries.',
     outcome:
       'Automatic failover improved response times for key customers during slowdowns and helped sustain delivery during outages.',
-    link: '/work/sms-delivery-sql-performance/#providers',
-    action: 'Try a provider outage',
+    link: '/work/sms-delivery-sql-performance/',
+    action: 'Read about provider failover',
   },
   {
     id: 'compatibility',
@@ -71,7 +71,7 @@ const decisions = [
 >
   <article class="page">
     <a class="link" href="/writing/">
-      <ArrowLeft size={16} /> Writing & Lab
+      <ArrowLeft size={16} /> Writing
     </a>
     <h1>Engineering decision records</h1>
     <p class="lead">

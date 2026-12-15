@@ -13,9 +13,10 @@ import Site from '../layouts/Site.astro';
     <h1>What I’m working on now</h1>
     <p class="lead">
       As a Senior Backend Engineer (Technical Fellow) at Kavenegar, I build and support services on a
-      communications platform that handles over <span class="number">30 million</span> requests a day.
+      communications platform averaging <span class="number">30M+</span> requests a day, with a{' '}
+      <span class="number">40M+</span> Black Friday peak.
     </p>
-    <div class="prose dark:prose-invert">
+    <section class="editorial">
       <h2>Keeping SMS delivery available</h2>
       <p>
         An SMS provider can return successful responses even as customers wait longer for messages. I built{' '}
@@ -23,6 +24,8 @@ import Site from '../layouts/Site.astro';
         to another provider during a slowdown. Retries handle temporary failures, and circuit breakers limit
         repeated calls during an outage.
       </p>
+    </section>
+    <section class="editorial">
       <h2>Planning for higher webhook volume</h2>
       <p>
         A short burst might leave a queue that workers can clear in a minute. If traffic stays high, that same
@@ -30,6 +33,8 @@ import Site from '../layouts/Site.astro';
         <a href="/work/kafka-webhook-infrastructure/">webhook delivery service</a> so we can spread requests
         across more workers as demand grows.
       </p>
+    </section>
+    <section class="editorial">
       <h2>Responding to incidents</h2>
       <p>
         I set up dashboards and alerts for <span class="number">p95</span> and <span class="number">p99</span>{' '}
@@ -37,9 +42,7 @@ import Site from '../layouts/Site.astro';
         and provider timings to narrow down where the delay starts. I then use request logs to trace
         individual failures.
       </p>
-      <p>
-        <a href="/work/#platform">More of my platform engineering work</a>
-      </p>
-    </div>
+    </section>
+    <a class="link" href="/work/#platform">More of my platform engineering work →</a>
   </article>
 </Site>

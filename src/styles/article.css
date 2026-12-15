@@ -1,0 +1,15 @@
+@reference 'tailwindcss';
+@import 'tailwindcss/utilities' source(none);
+@plugin '@tailwindcss/typography';
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@source inline('prose dark:prose-invert');
+
+.page .prose {
+  max-width:none;
+  --tw-prose-body:var(--body);
+  --tw-prose-headings:var(--ink);
+  --tw-prose-bold:var(--ink);
+  --tw-prose-links:var(--accent);
+}
+.prose h2 { letter-spacing:-.03em }
+.prose a:hover { text-underline-offset:4px }

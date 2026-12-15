@@ -13,6 +13,6 @@ const work = defineCollection({
 });
 const writing = defineCollection({
   loader: glob({ base: './src/content/writing', pattern: '**/*.md' }),
-  schema: common.extend({ published: z.coerce.date().optional() }),
+  schema: common.extend({ published: z.coerce.date().optional(), draft: z.boolean().optional() }),
 });
 export const collections = { work, writing };

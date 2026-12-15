@@ -9,6 +9,10 @@ test('writing is hidden until its publication date', () => {
   assert.equal(isPublicWriting(note(new Date('2020-01-01'))), true);
 });
 
-test('the interactive lab stays available without a publication date', () => {
-  assert.equal(isPublicWriting({ id: 'performance-engineering-lab', data: {} }), true);
+test('undated lab notes are drafts too', () => {
+  assert.equal(isPublicWriting({ id: 'performance-engineering-lab', data: {} }), false);
+});
+
+test('a draft stays private even after its scheduled date', () => {
+  assert.equal(isPublicWriting({ data: { published: new Date('2020-01-01'), draft: true } }), false);
 });

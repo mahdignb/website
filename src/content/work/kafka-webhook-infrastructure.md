@@ -2,7 +2,7 @@
 title: Designing Webhook Delivery for Higher Throughput
 summary: We expected to deliver more webhooks per second as traffic grew. I separated delivery from event production so we could add delivery capacity without changing the services that publish events.
 tags: [Throughput, Partitioning, Retries]
-order: 2
+order: 3
 ---
 ## A burst and a busy day are different problems
 

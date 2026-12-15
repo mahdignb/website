@@ -1,0 +1,47 @@
+---
+import Icon from './Icon.astro';
+import { exploring } from '../data/exploring';
+
+const interests = [
+  ['book', 'Reading non-fiction'],
+  ['headphones', 'Listening to podcasts'],
+  ['gamepad', 'Playing video games'],
+] as const;
+---
+<section id="curiosity">
+  <h2 class="heading">Curiosity & Mindset</h2>
+  <p class="meta mb-5">Robotic Soccer → Healthcare Systems → High-Throughput Messaging → AI Research</p>
+  <div class="columns border-y">
+    <div>
+      <h3>How I Think</h3>
+      <p>I like tracing architecture decisions back to business outcomes. In a distributed system, where would better reliability make the biggest difference to customers?</p>
+    </div>
+    <div>
+      <h3 class="with-icon"><Icon name="compass" size={14}/>Currently Exploring</h3>
+      <ul class="list-disc pl-4 space-y-2 marker:text-zinc-500">
+        {exploring.map(topic => <li>{topic}</li>)}
+      </ul>
+    </div>
+    <div>
+      <h3>Off the Clock</h3>
+      <ul class="flex flex-col gap-3">
+        {interests.map(([icon, text]) =>
+          <li class="with-icon"><Icon name={icon} size={14}/>{text}</li>
+        )}
+      </ul>
+    </div>
+  </div>
+</section>
+<style>
+  .columns { display:grid; font-size:.875rem; line-height:1.55 }
+  .columns > div { padding:18px 0 }
+  .columns > div + div { border-top:1px solid var(--rule) }
+  h3 { font-size:1rem; margin-bottom:12px; vertical-align:top }
+  @media(min-width:720px) {
+    .columns { grid-template-columns:1fr 1.15fr .85fr; padding:22px 0 }
+    .columns > div { padding:0 20px }
+    .columns > div:first-child { padding-left:0 }
+    .columns > div:last-child { padding-right:0 }
+    .columns > div + div { border:0; border-left:1px solid var(--rule) }
+  }
+</style>

@@ -1,0 +1,53 @@
+<fieldset class="mt-4 border-t pt-4">
+  <legend class="sr-only">Transmitter routing mode</legend>
+  <div class="controls">
+    <input class="sr-only" type="radio" name="flow" id="normal" checked />
+    <label for="normal">Normal</label>
+    <input class="sr-only" type="radio" name="flow" id="failover" />
+    <label for="failover">Failover</label>
+    <span class="pill" aria-hidden="true"></span>
+  </div>
+  <span class="warning">Circuit Open</span>
+  <ol>
+    <li>Bulkhead</li>
+    <li>Leaky / Token Bucket</li>
+    <li>Timeout + Retry</li>
+    <li>Polly Circuit Breaker</li>
+    <li class="target">
+      <span class="primary">Primary Provider</span>
+      <span class="fallback">AutoSwitch Fallback</span>
+    </li>
+  </ol>
+</fieldset>
+<style>
+  fieldset { display:flex; align-items:center; flex-wrap:wrap; gap:14px; font-size:.8rem }
+  .controls { position:relative; isolation:isolate; display:grid; grid-template-columns:repeat(2,1fr); padding:3px; border-radius:9px; background:var(--bg); border:1px solid var(--rule) }
+  label { padding:4px 11px; text-align:center; font-weight:600; border-radius:6px }
+  input:focus-visible + label { outline:2px solid var(--sky) }
+  input:checked + label { color:var(--accent) }
+  .pill { position:absolute; inset:3px auto 3px 3px; width:calc(50% - 3px); z-index:-1; border-radius:6px; background:color-mix(in srgb,var(--sky) 11%,var(--surface)) }
+  #failover:checked ~ .pill { transform:translateX(100%) }
+  .warning { opacity:0; visibility:hidden; color:#92400e; background:#fef3c7; padding:2px 7px; font-weight:600; border-radius:10px; font-size:.73rem }
+  :global([data-theme=dark]) .warning { color:#fcd34d; background:#451a03 }
+  fieldset:has(#failover:checked) .warning { visibility:visible; animation:notice 2.4s steps(1,end) }
+  @keyframes notice { from { opacity:1 } to { opacity:0 } }
+  ol { width:100%; display:grid; grid-template-columns:repeat(5,1fr); gap:18px; font: .78rem/1.45 var(--font-mono) }
+  li { position:relative; text-align:center; align-content:center; text-wrap:balance }
+  li + li::before { content:'→'; position:absolute; left:-14px; top:calc(50% - .72em); color:var(--healthy) }
+  .target { display:grid; font-weight:600 }
+  .target span { grid-area:1/1; align-self:center }
+  .primary { color:var(--healthy) }
+  .fallback { color:var(--accent); opacity:0; visibility:hidden }
+  fieldset:has(#failover:checked) .fallback { opacity:1; visibility:visible }
+  fieldset:has(#failover:checked) .primary { opacity:0; visibility:hidden }
+  fieldset:has(#failover:checked) .target::before { color:var(--accent) }
+  @media(prefers-reduced-motion:no-preference) {
+    .pill { transition:transform 180ms }
+    .target span { transition:opacity 180ms }
+  }
+  @media(max-width:639px) {
+    ol { grid-template-columns:1fr; gap:5px }
+    li { text-align:left; padding-left:20px }
+    li + li::before { content:'↓'; left:0 }
+  }
+</style>

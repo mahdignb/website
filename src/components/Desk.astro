@@ -1,28 +1,3 @@
----
-const lines = [
-  [0, 18, 49, 25],
-  [0, 18, 36],
-  [],
-  [0, 25, 45, 20],
-  [0, 7],
-  [1, 18, 33, 12, 29],
-  [1, 10, 28, 22],
-  [1, 6],
-  [2, 22, 42, 9],
-  [2, 44, 12, 22],
-  [1, 7],
-  [0, 7],
-];
-const keys = [
-  [11, ...Array(12).fill(10), 11],
-  [10, ...Array(11).fill(10), 24],
-  [18, ...Array(11).fill(10), 16],
-  [21, ...Array(10).fill(10), 25],
-  [27, ...Array(9).fill(10), 31],
-  [11, 11, 12, 15, 63, 15, 11, 11, 11],
-];
----
-
 <svg
   class="desk"
   viewBox="0 0 560 412"
@@ -34,16 +9,6 @@ const keys = [
   aria-hidden="true"
 >
   <defs>
-    <pattern id="isometric" width="64" height="32" patternUnits="userSpaceOnUse">
-      <path d="M0 0L64 32M0 32L64 0" stroke="currentColor" stroke-width="0.85" />
-    </pattern>
-    <radialGradient id="desk-fade">
-      <stop offset=".45" stop-color="white" />
-      <stop offset="1" stop-color="white" stop-opacity="0" />
-    </radialGradient>
-    <mask id="desk-grid">
-      <rect width="560" height="410" fill="url(#desk-fade)" />
-    </mask>
     <linearGradient id="silver" x2="0.9" y2=".45">
       <stop stop-color="var(--edge)" />
       <stop offset=".5" stop-color="var(--paper)" />
@@ -65,19 +30,8 @@ const keys = [
       <path d="M8-18 104 30" opacity=".5" />
     </g>
   </defs>
-  <rect width="560" height="410" stroke="none" fill="url(#isometric)" opacity=".14" mask="url(#desk-grid)" />
   <g opacity=".45" stroke-width="1">
-    {[
-      [71, 159],
-      [255, 35],
-      [439, 208],
-      [376, 366],
-      [126, 388],
-      [51, 241],
-      [525, 159],
-    ].map(([x, y]) => (
-      <path transform={`translate(${x} ${y})`} d="M-5 0H5M0-5V5" />
-    ))}
+    <path d="M66 159h10m-5-5v10M250 35h10m-5-5v10M434 208h10m-5-5v10M371 366h10m-5-5v10M46 241h10m-5-5v10M520 159h10m-5-5v10"/>
     <path stroke-dasharray="3 5" d="M52 240 206 163 M375 366 198 278 M439 207 280 286 M73 158 236 76" />
   </g>
   <!-- Coffee -->
@@ -91,50 +45,31 @@ const keys = [
     <ellipse rx="34" ry="15" fill="var(--paper)" />
     <ellipse rx="29" ry="11.5" fill="var(--shade)" stroke-width="1" />
     <path d="M-27 4C-20-6 20-6 27 4C21 14-20 14-27 4Z" fill="#29292e" stroke="none" />
-    <path class="steam" d="M-6-13C6-29-23-27-10-47 M7-18C17-27 3-31 10-39" opacity=".4" stroke-width="2" />
+    <path d="M-6-13C6-29-23-27-10-47 M7-18C17-27 3-31 10-39" opacity=".5" stroke-width="2" />
     <g transform="matrix(1 .25 0 1 -9 34)" stroke="none">
       <path d="M-13-3 0-9 13-3 0 3ZM-13 8 -10 6 0 11 10 6 13 8 0 15Z" fill="var(--line)" />
       <path d="M-13 2 -10 0 0 5 10 0 13 2 0 9Z" fill="var(--signal)" />
     </g>
   </g>
-  <!-- Display, editor and terminal -->
+  <!-- Display, editor and telemetry -->
   <path d="M128 303 368 185 519 262 281 385Z" fill="currentColor" stroke="none" opacity=".1" />
   <g transform="matrix(1 -.5 .16 1 109 140)">
     <rect x="-5" y="-5" width="237" height="164" rx="11" fill="url(#silver)" />
     <rect width="234" height="158" rx="9" fill="#222328" />
     <rect x="7" y="7" width="220" height="144" rx="4" fill="var(--screen)" stroke-width="1" />
-    <g stroke="none" fill="var(--ink)">
+    <g stroke="none" fill="#ddd">
       <rect x="7" y="7" width="220" height="15" rx="2" opacity=".06" />
-      {[15, 22, 29].map((cx, i) => (
-        <circle cx={cx} cy="14" r="1.9" fill={i === 0 ? 'var(--signal)' : 'var(--muted)'} />
-      ))}
+      <path stroke="var(--signal)" stroke-width="4" d="M15 14h.1M22 14h.1M29 14h.1"/>
       <rect x="80" y="12" width="72" height="4" rx="2" opacity=".14" />
       <rect x="7" y="22" width="44" height="129" opacity=".04" />
-      {[17, 24, 12, 27, 23, 12, 22, 16].map((width, i) => (
-        <g transform={`translate(13 ${31 + i * 8})`}>
-          <rect width="4" height="4" rx="1" fill={i === 3 ? 'var(--signal)' : 'var(--muted)'} />
-          <rect x="7" width={width} height="3" rx="1" opacity={i === 3 ? 1 : 0.3} />
-        </g>
-      ))}
-      {lines.map(([depth, ...pieces], i) => (
-        <g transform={`translate(58 ${31 + i * 8})`}>
-          <rect width="4" height="2.8" rx="1" opacity=".23" />
-          {pieces.map((w, j) => (
-            <rect
-              x={12 + depth * 10 + pieces.slice(0, j).reduce((a, b) => a + b + 4, 0)}
-              width={w}
-              height="3.6"
-              rx="1.6"
-              opacity={j === 0 ? 1 : 0.62}
-              fill={j === 0 && w > 10 ? 'var(--signal)' : j === 2 ? 'var(--accent)' : 'var(--body)'}
-            />
-          ))}
-        </g>
-      ))}
     </g>
-    <path d="M51 128H227" opacity=".3" />
-    <path d="m62 135 5 4-5 4" stroke="var(--signal)" stroke-width="2.8" />
-    <path d="M73 142h9" class="cursor" stroke="var(--ink)" stroke-width="2.8" />
+    <g stroke="#c4c6ce" stroke-width="3.5">
+      <path opacity=".5" d="M15 33h20M15 42h26M20 51h14M20 69h20M15 78h17M15 87h23M15 96h18"/>
+      <path d="M62 33h30m8 0h22M62 42h23M90 59h35m8 0h14M72 68h5M98 77h26m7 0h45M82 86h26m8 0h16M72 95h6M62 104h5"/>
+      <path stroke="var(--signal)" d="M20 60h22M130 33h28M94 42h37M62 59h20M82 77h8M140 86h28"/>
+    </g>
+    <path d="M51 112H227" stroke="#52525b"/>
+    <path stroke="var(--signal)" stroke-width="2.4" d="M60 138h14l4-7 6 6 8-2 4-13 6 20 7-10 5 4h16l8-5 5 3 7-11 5 14 9-5h12l6-3 4 5 9-14 5 14h17"/>
     <path d="M14 155H218" stroke="#09090b" stroke-width="4" />
   </g>
   <!-- Machined base and keyboard -->
@@ -144,19 +79,11 @@ const keys = [
     <rect width="234" height="142" rx="9" fill="url(#silver)" />
     <rect x="23" y="6" width="188" height="4" rx="2" fill="#202126" />
     <rect x="27" y="14" width="180" height="77" rx="5" fill="var(--shade)" stroke-width="1" />
-    {keys.map((row, i) => (
-      <g transform={`translate(31 ${17 + i * 12})`} stroke="none">
-        {row.map((width, j) => (
-          <rect
-            x={row.slice(0, j).reduce((a, b) => a + b + 2, 0)}
-            width={width}
-            height={i ? 10 : 8}
-            rx="1.8"
-            fill={i === 2 && j === 12 ? 'var(--signal)' : 'var(--key)'}
-          />
-        ))}
-      </g>
-    ))}
+    <g stroke="var(--key)" stroke-width="9" stroke-linecap="butt">
+      <path stroke-dasharray="10 2" d="M31 21h166M31 34h154M51 46h130M54 58h118M60 70h106M31 82h46M157 82h46"/>
+      <path d="M199 21h4M187 34h16M31 46h18M31 58h21M174 58h29M31 70h27M168 70h35M79 82h76"/>
+      <path stroke="var(--signal)" d="M183 46h20"/>
+    </g>
     {[14, 215].map((x) => (
       <path
         d="M0 0V71M3 0V71M6 0V71"
@@ -193,11 +120,12 @@ const keys = [
     <path d="M-17-27 -11-23" stroke-width="4" />
   </g>
 </svg>
-<style>
+<style is:global>
   .desk {
     --line: #35353c;
     --paper: #fff;
-    --screen: #fbfcfe;
+    --screen: #18191f;
+    --signal: #56bff3;
     --shade: #b7b9c1;
     --edge: #e0e2e7;
     --sky: #85d5f8;
@@ -205,7 +133,7 @@ const keys = [
     width: 100%;
     display: block;
   }
-  :global([data-theme='dark']) .desk {
+  [data-theme='dark'] .desk {
     --line: #b6b8c4;
     --paper: #393b42;
     --screen: #121318;
@@ -213,29 +141,5 @@ const keys = [
     --edge: #52545c;
     --sky: #12638a;
     --key: #36373e;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .steam {
-      animation: drift 2.4s ease-in-out infinite;
-    }
-    .cursor {
-      animation: blink 1s steps(2) infinite;
-    }
-    @keyframes drift {
-      0%,
-      100% {
-        opacity: 0.2;
-        transform: translateY(3px);
-      }
-      50% {
-        opacity: 0.55;
-        transform: translateY(-4px);
-      }
-    }
-    @keyframes blink {
-      50% {
-        opacity: 0.1;
-      }
-    }
   }
 </style>

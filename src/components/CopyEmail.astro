@@ -1,143 +1,33 @@
 ---
-import { Clipboard, Mail } from '@lucide/astro';
+import { Clipboard, Check } from '@lucide/astro';
 import { contacts } from '../links';
 ---
-
-<div class="copy">
-  <a class="fallback" href={contacts.Email}>
-    <Mail size={16} /> Email
-  </a>
-  <button type="button" hidden aria-label="Copy Email address">
-    <span class="glyph">
-      <Clipboard size={16} />
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" width="17" height="17" aria-hidden="true">
-        <path
-          d="M3 10l5 5L17 5"
-          pathLength="1"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-    </span>
-    <span role="status">Copy Email</span>
+<div class="with-icon">
+  <a class="font-mono" href={contacts.Email}>{contacts.Email.slice(7)}</a>
+  <button id="copy" aria-label="Copy email address">
+    <Clipboard size={15}/>
+    <span role="status"><Check size={15}/> Copied</span>
   </button>
-  <input readonly hidden aria-label="Select and copy email address" value={contacts.Email.slice(7)} />
 </div>
-<script>
-  import { onPageLoad } from '../lib/page';
-  onPageLoad((signal) => {
-    const root = document.querySelector<HTMLElement>('.copy');
-    if (!root) return;
-    root.querySelector('a')!.hidden = true;
-    const button = root.querySelector('button')!;
-    const label = button.querySelector('[role=status]')!;
-    const field = root.querySelector('input')!;
-    button.hidden = false;
-    let timer: number;
-    signal.addEventListener('abort', () => clearTimeout(timer));
-    button.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(field.value);
-        if (signal.aborted) return;
-        label.textContent = 'Copied';
-        button.classList.add('copied');
-        field.hidden = true;
-        clearTimeout(timer);
-        timer = window.setTimeout(() => {
-          label.textContent = 'Copy Email';
-          button.classList.remove('copied');
-        }, 1800);
-      } catch {
-        label.textContent = 'Select email';
-        field.hidden = false;
-        field.focus();
-        field.select();
-      }
-    };
-    field.onblur = () => {
-      field.hidden = true;
-      label.textContent = 'Copy Email';
-    };
-  });
+<script is:inline>
+  const copy = document.getElementById('copy');
+  copy.onclick = async () => {
+    const email = copy.previousElementSibling.textContent;
+    try {
+      await navigator.clipboard.writeText(email);
+      copy.classList.add('done');
+    } catch {
+      prompt('Copy this email address:', email);
+    }
+  };
+  copy.onanimationend = () => copy.classList.remove('done');
 </script>
 <style>
-  .copy {
-    position: relative;
-  }
-  button:not([hidden]),
-  a:not([hidden]) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    height: 44px;
-    width: 134px;
-    cursor: pointer;
-    background: var(--ink);
-    color: var(--bg);
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-    font-weight: 550;
-  }
-  input {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    z-index: 2;
-    background: var(--card);
-    color: var(--ink);
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-    padding: 8px;
-    width: 230px;
-    font-size: 14px;
-  }
-  @media (hover: hover) {
-    button:not([hidden]):hover,
-    a:not([hidden]):hover {
-      border-color: var(--signal);
-      color: var(--bg);
-      background: color-mix(in srgb, var(--signal) 14%, var(--ink));
-    }
-  }
-  button.copied:not([hidden]) {
-    background: color-mix(in srgb, var(--ink) 87%, var(--bg));
-    color: var(--bg);
-  }
-  .glyph {
-    display: grid;
-  }
-  .glyph :global(svg) {
-    grid-area: 1/1;
-  }
-  .glyph path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-  .copied .glyph path {
-    stroke-dashoffset: 0;
-  }
-  .copied .glyph :global(svg:first-child) {
-    opacity: 0;
-    transform: scale(0.6) rotate(-12deg);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .glyph path {
-      transition: stroke-dashoffset 0.32s var(--snap);
-    }
-    .glyph :global(svg:first-child) {
-      transition:
-        transform 0.18s var(--snap),
-        opacity 0.15s var(--snap);
-    }
-  }
-  @media (max-width: 480px) {
-    button:not([hidden]),
-    a:not([hidden]) {
-      width: 111px;
-      height: 41px;
-      gap: 6px;
-    }
-  }
+  button { display:grid; align-items:center; height:36px; width:68px; padding-left:5px }
+  button > :global(*) { grid-area:1/1 }
+  button:hover { color:var(--accent) }
+  span { display:flex; align-items:center; gap:4px; font-size:13px; color:var(--healthy); visibility:hidden }
+  .done > :global(svg) { visibility:hidden }
+  .done span { visibility:visible; animation:reset 1.5s steps(1,end) }
+  @keyframes reset { from { opacity:1 } to { opacity:0 } }
 </style>

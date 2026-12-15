@@ -2,7 +2,7 @@
 title: Keeping Bulk SMS Moving During Provider Slowdowns
 summary: A growing backlog can mean slow database writes or a slow SMS provider. I used delivery timings to distinguish the two and built automatic failover for provider slowdowns.
 tags: [Bulk processing, Backpressure, Failover]
-order: 3
+order: 1
 ---
 ## Where are messages waiting?
 

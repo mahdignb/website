@@ -8,24 +8,14 @@ Use `npm run preview` to serve that build locally.
 
 - Add Markdown files to `src/content/work/` or `src/content/writing/`. The filename becomes the URL slug.
 - Each entry needs `title`, `summary` and `tags` in its frontmatter. Case studies also use numeric `order`.
-- Writing stays hidden until the first build on or after its `published: YYYY-MM-DD` date (UTC). Draft URLs show an unlisted placeholder. The interactive performance lab is always public. Reading time is calculated from the Markdown body.
+- The Writing navigation link appears once a post reaches its `published: YYYY-MM-DD` date (UTC). Set `draft: true` to keep a dated post private. Drafts, undated and future posts have no generated URLs. Reading time is calculated from the Markdown body.
+- The right-hand hero slot in `src/pages/index.astro` renders `Desk.astro`. Replace `<Desk />` with a sized portrait image inside `.visual` to use a photo instead.
 - Update the date in `src/pages/now.astro` when revising the Now page.
 
-## Simulations
-
-Run `node --test tests/*.test.mjs` to check the queue, throughput and failover models.
-The simulations run locally in the browser. The values in `src/lib/simulation.ts`
-are illustrative. Keep the assumptions and no-script examples in
-`src/components/lab/` in sync when changing the models.
-
-The Transmitter Console on the home and work pages uses a simulated 13-second
-incident. Edit the timing and latency curve in `src/lib/transmitter.ts`.
-The recovered state doubles as the static view for reduced motion and disabled
-JavaScript.
-
-The homepage comparison uses the reported customer response times. Its
-slow-motion view stretches the first 25 milliseconds to 2.5 seconds.
-The diagram leaves the duration of the asynchronous insert unspecified.
+Run `node --test tests/writing.test.mjs` to verify the publication rules.
+The homepage and work index share the four summaries in `src/components/Projects.astro`.
+The architecture strip uses native radio buttons and CSS. The theme and copy
+button are the only client-side scripts.
 
 ## Deployment
 

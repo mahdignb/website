@@ -2,6 +2,7 @@
 import MetricText from '../../components/MetricText.astro';
 import { ArrowLeft } from '@lucide/astro';
 import Site from '../../layouts/Site.astro';
+import '../../styles/article.css';
 const examples = [
   {
     id: 'slow-provider',
@@ -15,8 +16,8 @@ const examples = [
       'Route new messages to a healthy provider with spare capacity. Limit calls to the slow route and use recovery probes before restoring traffic. Verify acceptance before retrying ambiguous requests.',
     verify:
       'Check end-to-end delay and duplicate deliveries alongside the fallback provider’s response time. A healthy API alone cannot confirm recovery.',
-    link: '/work/sms-delivery-sql-performance/#providers',
-    label: 'Reproduce the slowdown',
+    link: '/work/sms-delivery-sql-performance/',
+    label: 'Read about provider failover',
   },
   {
     id: 'skew',
@@ -30,8 +31,8 @@ const examples = [
       'Check whether the lag is spread across partitions or concentrated on one key. For evenly distributed demand, plan more partitions and rebalance carefully. Review ordering guarantees before changing how events map to partitions.',
     verify:
       'Confirm that more consumers have assignments, the delivery rate exceeds arrivals, and the oldest waiting event gets younger. Monitor downstream errors as throughput increases.',
-    link: '/work/kafka-webhook-infrastructure/#webhooks',
-    label: 'Try the partition limit',
+    link: '/work/kafka-webhook-infrastructure/',
+    label: 'Read about partition limits',
   },
   {
     id: 'writes',
@@ -45,8 +46,8 @@ const examples = [
       'Return to the last stable worker count and let the database recover. Then test batch sizes and index changes under a representative workload before raising concurrency again.',
     verify:
       'Watch the queue drain while checking concurrent read times. A faster write path that stalls customer reads introduces a different problem.',
-    link: '/writing/performance-engineering-lab/#database',
-    label: 'Explore database contention',
+    link: '/work/sms-delivery-sql-performance/#increasing-bulk-throughput',
+    label: 'Read about bulk throughput',
   },
 ];
 ---
@@ -57,7 +58,7 @@ const examples = [
 >
   <article class="page">
     <a class="link" href="/writing/">
-      <ArrowLeft size={16} /> Writing & Lab
+      <ArrowLeft size={16} /> Writing
     </a>
     <h1>Incident walkthroughs</h1>
     <p class="lead">
@@ -82,7 +83,7 @@ const examples = [
           The database write could finish later.
         </p>
         <p>
-          <a href="/#response-time">Replay the first 25 milliseconds</a>
+          <a href="/writing/decisions/#response">Read the design decision</a>
         </p>
       </div>
     </section>
