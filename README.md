@@ -8,15 +8,20 @@ Use `npm run preview` to serve that build locally.
 
 - Add Markdown files to `src/content/work/` or `src/content/writing/`. The filename becomes the URL slug.
 - Each entry needs `title`, `summary` and `tags` in its frontmatter. Case studies also use numeric `order`.
-- Undated writing appears as a planned outline, except for the interactive performance lab. Add `published: YYYY-MM-DD` when publishing. Reading time is calculated from the Markdown body.
+- Writing stays hidden until the first build on or after its `published: YYYY-MM-DD` date (UTC). Draft URLs show an unlisted placeholder. The interactive performance lab is always public. Reading time is calculated from the Markdown body.
 - Update the date in `src/pages/now.astro` when revising the Now page.
 
 ## Simulations
 
-Run `node --test tests/*.test.mjs` to check the queue and throughput models.
+Run `node --test tests/*.test.mjs` to check the queue, throughput and failover models.
 The simulations run locally in the browser. The values in `src/lib/simulation.ts`
 are illustrative. Keep the assumptions and no-script examples in
 `src/components/lab/` in sync when changing the models.
+
+The Transmitter Console on the home and work pages uses a simulated 13-second
+incident. Edit the timing and latency curve in `src/lib/transmitter.ts`.
+The recovered state doubles as the static view for reduced motion and disabled
+JavaScript.
 
 The homepage comparison uses the reported customer response times. Its
 slow-motion view stretches the first 25 milliseconds to 2.5 seconds.

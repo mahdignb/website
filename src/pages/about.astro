@@ -1,120 +1,21 @@
 ---
-import { Layers, HeartPulse, Bot } from '@lucide/astro';
-import Mentorship from '../components/Mentorship.astro';
+import Career from '../components/Career.astro';
 import Site from '../layouts/Site.astro';
 ---
 
 <Site
   title="About"
-  description="Mahdi Ghanbari’s work in communications infrastructure, healthcare software and robotics, from robotic soccer to his role as Technical Fellow at Kavenegar."
+  description="Mahdi Ghanbari’s work in communications infrastructure, healthcare software and robotics, from robotic soccer to his role as Senior Backend Engineer (Technical Fellow) at Kavenegar."
 >
-  <article class="page">
+  <article class="page wide">
     <p class="eyebrow">About me</p>
-    <h1>
-      Mahdi Ghanbari{' '}
-      <span lang="fa" dir="rtl" class="inline-block text-2xl font-medium tracking-normal text-[var(--muted)]">
-        مهدی قنبری
-      </span>
-    </h1>
-    <p class="lead mb-5">
-      I’m a Senior Backend Engineer based in Tehran, Iran. I’ve worked in software for 6+ years, from writing
-      C# for soccer robots to running messaging services in production.
+    <h1>Mahdi Ghanbari</h1>
+    <p class="lead mb-5 max-w-3xl">
+      I’m a Senior Backend Engineer based in Tehran, Iran. I’ve worked in software for{' '}
+      <span class="number">6+</span> years, from writing C# for soccer robots to running messaging services in
+      production.
     </p>
-    <section class="mt-16">
-      <h2 class="mb-6" id="experience">
-        Experience
-      </h2>
-      <div class="space-y-4">
-        <div class="entry">
-          <div class="flex items-center gap-2.5">
-            <Layers class="shrink-0 text-[var(--accent)]" size={20} />
-            <h3>Kavenegar</h3>
-          </div>
-          <div class="meta mt-2 flex flex-wrap items-baseline gap-x-2 max-sm:flex-col">
-            <span>
-              Technical Fellow<span class="max-sm:hidden"> ·</span>
-            </span>
-            <span>Sep 2025 – Present</span>
-          </div>
-          <p>
-            I joined Kavenegar as a Software Engineer in November 2023, advanced to Senior Software Engineer
-            and became a Technical Fellow in September 2025. I own backend services from implementation
-            through deployment and production support.
-          </p>
-          <p>
-            For key customers, I reduced response times from{' '}
-            <strong class="font-mono tabular-nums">8.5 s</strong> to{' '}
-            <strong class="font-mono tabular-nums">25 ms</strong> through asynchronous processing and backend
-            optimization. Generating the ID in the application let me return a response without waiting for
-            the database insert. <a href="/#response-time">See the request path.</a>
-          </p>
-          <p>
-            We expected webhook volume to grow, so I designed delivery workers that could scale independently
-            of the services publishing events. For bulk SMS, I improved throughput and built automatic
-            failover to keep messages moving during provider outages.{' '}
-            <a href="/work/">Read the case studies.</a>
-          </p>
-          <div class="metrics meta flex flex-wrap gap-2">
-            <span>30M+ daily requests</span>
-            <span>60%+ unit test coverage</span>
-          </div>
-        </div>
-        <div class="entry">
-          <div class="flex items-center gap-2.5">
-            <HeartPulse class="shrink-0 text-[var(--accent)]" size={20} />
-            <h3>RSYNTECH</h3>
-          </div>
-          <div class="meta mt-2 flex flex-wrap items-baseline gap-x-2 max-sm:flex-col">
-            <span>
-              Backend Developer<span class="max-sm:hidden"> ·</span>
-            </span>
-            <span>Jul 2021 – Nov 2023</span>
-          </div>
-          <p>
-            Healthcare applications shared business rules that were repeated across several workflows. I moved
-            those rules into shared services so a change could be made in one place. I worked with the
-            front-end team to document API behavior and wrote tests to protect existing workflows.
-          </p>
-          <p>
-            I designed database schemas, applied migrations and tuned queries to reduce unnecessary database
-            calls. I automated recurring jobs, backups and deployments so the team had fewer manual steps to
-            repeat.
-          </p>
-          <p>
-            I onboarded new engineers and mentored junior developers through code reviews, pairing feedback on
-            implementation with the reasoning behind each change.
-          </p>
-        </div>
-        <div class="entry">
-          <div class="flex items-center gap-2.5">
-            <Bot class="shrink-0 text-[var(--accent)]" size={20} />
-            <h3>MRL SSL (Mechatronics Research Lab)</h3>
-          </div>
-          <div class="meta mt-2 flex flex-wrap items-baseline gap-x-2 max-sm:flex-col">
-            <span>
-              C# Developer<span class="max-sm:hidden"> ·</span>
-            </span>
-            <span>Oct 2019 – Mar 2020</span>
-          </div>
-          <p>I contributed C# and .NET components to the lab’s robotic soccer software.</p>
-        </div>
-      </div>
-    </section>
-    <div class="mt-16 border-t border-[var(--rule)] pt-8">
-      <Mentorship />
-    </div>
     <div class="prose dark:prose-invert">
-      <h2>Education</h2>
-      <p>
-        <strong>M.Sc. in Artificial Intelligence</strong>
-        <br />
-        Qazvin Islamic Azad University · <span class="meta">Sep 2024 – Present</span>
-      </p>
-      <p>
-        <strong>B.Sc. in Computer Engineering</strong>
-        <br />
-        Qazvin Islamic Azad University · <span class="meta">2019 – 2023</span>
-      </p>
       <h2 id="principles">Engineering philosophy</h2>
       <ul>
         <li>
@@ -134,6 +35,9 @@ import Site from '../layouts/Site.astro';
           Use code reviews to explain the trade-offs behind a decision and help the next person maintain it.
         </li>
       </ul>
+    </div>
+    <div class="mt-16">
+      <Career />
     </div>
   </article>
 </Site>

@@ -9,9 +9,11 @@ const timings = [
 ];
 ---
 
-<figure id="response-time" data-state="idle">
+<figure class="spotlight" id="response-time" data-state="idle">
   <figcaption class="flex flex-wrap items-center justify-between gap-3">
-    <span>From 8.5 s to 25 ms for key customers</span>
+    <span>
+      From <span class="number">8.5 s</span> to <span class="number">25 ms</span> for key customers
+    </span>
     <div hidden class="playback">
       <select aria-label="Playback speed">
         <option value="zoom">First 25 ms · 100× slower</option>
@@ -54,8 +56,9 @@ const timings = [
     {timings.map(({ label, duration }) => (
       <div class="lane" data-duration={duration}>
         <span>{label}</span>
-        <div class="track">
-          <div class="bar" style={`--position: ${(duration / before) * 100}%`}></div>
+        <div class="track" style={`--progress: ${duration / before}`}>
+          <div class="bar"></div>
+          <div class="marker"></div>
         </div>
         <div class="reading">
           <span>{duration.toLocaleString('en-US')} ms</span>
@@ -78,106 +81,112 @@ const timings = [
 </figure>
 
 <script>
-  const figure = document.querySelector<HTMLElement>('#response-time')!;
-  const controls = figure.querySelector<HTMLElement>('.playback')!;
-  const speed = figure.querySelector('select')!;
-  const saved = figure.querySelector('.savings strong')!;
-  const note = figure.querySelector('.note')!;
-  const ticks = figure.querySelectorAll<HTMLElement>('.scale span');
-  const button = figure.querySelector('button')!;
-  const caption = button.querySelector('span')!;
-  const status = figure.querySelector<HTMLElement>('[role="status"]')!;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const lanes = Array.from(figure.querySelectorAll<HTMLElement>('.lane'), (lane) => ({
-    lane,
-    duration: Number(lane.dataset.duration),
-    bar: lane.querySelector<HTMLElement>('.bar')!,
-    value: lane.querySelector<HTMLElement>('.reading span')!,
-  }));
-  const total = Math.max(...lanes.map((lane) => lane.duration));
-  const fast = Math.min(...lanes.map((lane) => lane.duration));
-  let zoom = false;
-  const format = new Intl.NumberFormat('en-US');
-  const labels = { idle: 'Play', running: 'Pause', paused: 'Resume', finished: 'Replay' };
-  let elapsed = 0;
-  let start = 0;
-  let frame = 0;
+  import { onPageLoad } from '../lib/page';
+  onPageLoad((signal) => {
+    const current = document.querySelector<HTMLElement>('#response-time');
+    if (!current) return;
+    const figure = current;
+    const controls = figure.querySelector<HTMLElement>('.playback')!;
+    const speed = figure.querySelector('select')!;
+    const saved = figure.querySelector('.savings strong')!;
+    const note = figure.querySelector('.note')!;
+    const ticks = figure.querySelectorAll<HTMLElement>('.scale span');
+    const button = figure.querySelector('button')!;
+    const caption = button.querySelector('span')!;
+    const status = figure.querySelector<HTMLElement>('[role="status"]')!;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const lanes = Array.from(figure.querySelectorAll<HTMLElement>('.lane'), (lane) => ({
+      lane,
+      duration: Number(lane.dataset.duration),
+      bar: lane.querySelector<HTMLElement>('.track')!,
+      value: lane.querySelector<HTMLElement>('.reading span')!,
+    }));
+    const total = Math.max(...lanes.map((lane) => lane.duration));
+    const fast = Math.min(...lanes.map((lane) => lane.duration));
+    let zoom = false;
+    const format = new Intl.NumberFormat('en-US');
+    const labels = { idle: 'Play', running: 'Pause', paused: 'Resume', finished: 'Replay' };
+    let elapsed = 0;
+    let start = 0;
+    let frame = 0;
 
-  function setState(state: keyof typeof labels) {
-    figure.dataset.state = state;
-    caption.textContent = labels[state];
-  }
-
-  function render(time: number) {
-    const limit = zoom ? fast : total;
-    const complete = time >= limit;
-    for (const { lane, duration, bar, value } of lanes) {
-      const ms = Math.min(duration, time, limit);
-      bar.style.setProperty('--position', (ms / limit) * 100 + '%');
-      value.textContent =
-        zoom && complete && duration > limit ? 'Waiting' : format.format(Math.floor(ms)) + ' ms';
-      lane.classList.toggle('waiting', ms < duration);
+    function setState(state: keyof typeof labels) {
+      figure.dataset.state = state;
+      caption.textContent = labels[state];
     }
-    figure.classList.toggle('responded', time >= fast);
-    const savedMs = zoom ? total - fast : Math.max(0, Math.min(time, total) - fast);
-    saved.textContent = (savedMs / 1000).toFixed(3) + ' s';
-  }
 
-  function tick(now: number) {
-    elapsed = Math.max(0, now - start);
-    const time = zoom ? elapsed / 100 : elapsed;
-    render(time);
-    if (time < (zoom ? fast : total)) frame = requestAnimationFrame(tick);
-    else {
-      setState('finished');
-      status.textContent = zoom
-        ? 'At 25 milliseconds the optimized request has returned. The original is still waiting.'
-        : 'Both responses complete. The customer waited 8.475 seconds less.';
-    }
-  }
-  function reset() {
-    cancelAnimationFrame(frame);
-    elapsed = 0;
-    zoom = !reducedMotion.matches && speed.value === 'zoom';
-    const scale = zoom ? [0, 5, 10, 15, 20, 25] : [0, 2, 4, 6, 8.5];
-    ticks.forEach((tick, i) => {
-      tick.hidden = i >= scale.length;
-      if (!tick.hidden) {
-        tick.style.left = (100 * scale[i]) / scale[scale.length - 1] + '%';
-        tick.textContent = scale[i] + (zoom ? 'ms' : 's');
+    function render(time: number) {
+      const limit = zoom ? fast : total;
+      const complete = time >= limit;
+      for (const { lane, duration, bar, value } of lanes) {
+        const ms = Math.min(duration, time, limit);
+        bar.style.setProperty('--progress', String(ms / limit));
+        value.textContent =
+          zoom && complete && duration > limit ? 'Waiting' : format.format(Math.floor(ms)) + ' ms';
+        lane.classList.toggle('waiting', ms < duration);
       }
-    });
-    setState('idle');
-    render(zoom ? fast : total);
-    note.textContent = zoom
-      ? 'The first 25 ms take 2.5 seconds to play. The original request is still waiting when the response arrives.'
-      : 'Both requests start together. Background processing time is excluded.';
-    status.textContent = '';
-  }
-  speed.onchange = reset;
-
-  button.addEventListener('click', () => {
-    if (figure.dataset.state === 'running') {
-      cancelAnimationFrame(frame);
-      setState('paused');
-      status.textContent = 'Comparison paused.';
-      return;
+      figure.classList.toggle('responded', time >= fast);
+      const savedMs = zoom ? total - fast : Math.max(0, Math.min(time, total) - fast);
+      saved.textContent = (savedMs / 1000).toFixed(3) + ' s';
     }
-    const resume = figure.dataset.state === 'paused';
-    if (!resume) elapsed = 0;
-    setState('running');
-    status.textContent = resume ? 'Comparison resumed.' : 'Both requests started together.';
-    start = performance.now() - elapsed;
-    render(elapsed);
-    frame = requestAnimationFrame(tick);
-  });
 
-  function syncMotion() {
-    controls.hidden = reducedMotion.matches;
-    reset();
-  }
-  syncMotion();
-  reducedMotion.addEventListener('change', syncMotion);
+    function tick(now: number) {
+      elapsed = Math.max(0, now - start);
+      const time = zoom ? elapsed / 100 : elapsed;
+      render(time);
+      if (time < (zoom ? fast : total)) frame = requestAnimationFrame(tick);
+      else {
+        setState('finished');
+        status.textContent = zoom
+          ? 'At 25 milliseconds the optimized request has returned. The original is still waiting.'
+          : 'Both responses complete. The customer waited 8.475 seconds less.';
+      }
+    }
+    function reset() {
+      cancelAnimationFrame(frame);
+      elapsed = 0;
+      zoom = !reducedMotion.matches && speed.value === 'zoom';
+      const scale = zoom ? [0, 5, 10, 15, 20, 25] : [0, 2, 4, 6, 8.5];
+      ticks.forEach((tick, i) => {
+        tick.hidden = i >= scale.length;
+        if (!tick.hidden) {
+          tick.style.left = (100 * scale[i]) / scale[scale.length - 1] + '%';
+          tick.textContent = scale[i] + (zoom ? 'ms' : 's');
+        }
+      });
+      setState('idle');
+      render(zoom ? fast : total);
+      note.textContent = zoom
+        ? 'The first 25 ms take 2.5 seconds to play. The original request is still waiting when the response arrives.'
+        : 'Both requests start together. Background processing time is excluded.';
+      status.textContent = '';
+    }
+    speed.onchange = reset;
+
+    button.addEventListener('click', () => {
+      if (figure.dataset.state === 'running') {
+        cancelAnimationFrame(frame);
+        setState('paused');
+        status.textContent = 'Comparison paused.';
+        return;
+      }
+      const resume = figure.dataset.state === 'paused';
+      if (!resume) elapsed = 0;
+      setState('running');
+      status.textContent = resume ? 'Comparison resumed.' : 'Both requests started together.';
+      start = performance.now() - elapsed;
+      render(elapsed);
+      frame = requestAnimationFrame(tick);
+    });
+
+    function syncMotion() {
+      controls.hidden = reducedMotion.matches;
+      reset();
+    }
+    syncMotion();
+    reducedMotion.addEventListener('change', syncMotion, { signal });
+    signal.addEventListener('abort', () => cancelAnimationFrame(frame));
+  });
 </script>
 
 <style>
@@ -258,12 +267,12 @@ const timings = [
     [data-state='running'] .lifecycle path {
       stroke: var(--signal);
       stroke-dasharray: 6 4;
-      animation: send 1s linear infinite;
+      animation: send 0.4s linear infinite;
     }
   }
   @keyframes send {
     to {
-      stroke-dashoffset: -40;
+      stroke-dashoffset: -10;
     }
   }
   .savings {
@@ -341,9 +350,10 @@ const timings = [
     }
   }
   figure {
-    border-top: 1px solid var(--rule);
-    margin-top: 26px;
-    padding-top: 20px;
+    padding: clamp(16px, 3vw, 30px);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background: var(--card);
   }
   figcaption {
     min-height: 36px;
@@ -365,9 +375,6 @@ const timings = [
     letter-spacing: -0.01em;
     font-weight: 540;
     cursor: pointer;
-  }
-  button:hover {
-    border-color: var(--signal);
   }
   button svg {
     display: none;
@@ -395,6 +402,7 @@ const timings = [
     align-items: center;
   }
   .track {
+    container-type: inline-size;
     position: relative;
     height: 8px;
     background: var(--surface);
@@ -403,16 +411,24 @@ const timings = [
   .bar {
     position: absolute;
     inset: 0;
-    width: var(--position);
+    transform: scaleX(var(--progress));
+    transform-origin: left;
     background: repeating-linear-gradient(120deg, var(--muted) 0 1px, transparent 1px 4px);
     border-radius: inherit;
     color: var(--body);
   }
-  .bar::after {
+  .marker {
+    position: absolute;
+    inset: 0;
+    width: 0;
+    transform: translateX(calc(var(--progress) * 100cqw));
+    pointer-events: none;
+  }
+  .marker::after {
     content: '';
     position: absolute;
     top: 50%;
-    left: 100%;
+    left: 0;
     transform: translate(-50%, -50%);
     width: 10px;
     height: 10px;
@@ -420,7 +436,7 @@ const timings = [
     border-radius: 50%;
     outline: 2px solid var(--card);
   }
-  .responded .waiting .bar::after {
+  .responded .waiting .marker::after {
     width: 9px;
     height: 9px;
     background: var(--card);
@@ -433,6 +449,9 @@ const timings = [
   .lane:nth-child(2) .bar {
     color: var(--signal);
     background: var(--signal);
+  }
+  .lane:nth-child(2) .marker {
+    color: var(--signal);
   }
   .lane:nth-child(2) .reading {
     color: var(--accent);
@@ -512,6 +531,53 @@ const timings = [
     }
     button:not([hidden]) {
       min-width: 100%;
+    }
+  }
+
+  @media (hover: hover) {
+    .playback :is(button, select):hover {
+      border-color: var(--signal);
+      color: var(--accent);
+    }
+    .lifecycle:has(.branches div:hover) .origin,
+    .lifecycle .origin:hover,
+    .lifecycle:has(.origin:hover) .branches div,
+    .branches div:hover {
+      color: var(--accent);
+      border-color: var(--signal);
+      background: var(--tint);
+    }
+    .lifecycle:has(.origin:hover) > svg path,
+    .lifecycle:has(.reply:hover) > svg path:first-child,
+    .lifecycle:has(.branches div:last-child:hover) > svg path:last-child {
+      stroke: var(--signal);
+      stroke-width: 2.5;
+    }
+    .lane:hover .track {
+      background-color: color-mix(in srgb, var(--signal) 18%, var(--rule));
+    }
+    .lane:hover .reading,
+    .lane:hover > span,
+    .savings:hover strong {
+      color: var(--accent);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lifecycle .origin,
+    .branches div,
+    .reading,
+    .lane > span,
+    .track,
+    .savings strong {
+      transition:
+        color 0.15s,
+        border-color 0.15s,
+        background-color 0.15s;
+    }
+    .lifecycle > svg path {
+      transition:
+        stroke 0.15s,
+        stroke-width 0.15s;
     }
   }
 </style>

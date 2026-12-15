@@ -51,6 +51,25 @@ const { project } = Astro.props;
       ))}
       <path d="M45 73h9M105 73h9" stroke="var(--signal)" stroke-width="4" />
     </>
+  ) : project === 'transmitter' ? (
+    <>
+      <path d="M14 69 80 36 146 69 80 102Z" stroke-dasharray="3 4" />
+      <path d="M12 72L80 106 148 72M80 106V118M80 44V20" />
+      {[12, 80, 148].map((x, i) => (
+        <g transform={`translate(${x} ${i === 1 ? 101 : 65})`}>
+          <path d="M-9 0V7L0 12 9 7V0" fill="var(--edge)" />
+          <path d="M0 -5 9 0 0 5-9 0Z" fill="var(--face)" />
+        </g>
+      ))}
+      {[71, 56, 41].map((y, i) => (
+        <g transform={`translate(80 ${y})`} class:list={{ highlight: i === 1 }}>
+          <path d="M-35 0V11L0 28.5 35 11V0" fill="var(--edge)" />
+          <path d="M-35 0 0 17.5 35 0 0 -17.5Z" fill="var(--face)" />
+          <path d="M0 17.5V28.5M-26 10l10 5" />
+        </g>
+      ))}
+      <path d="M64 40H96L80 49 77 43Z" fill="var(--signal)" />
+    </>
   ) : (
     <>
       <path d="M15 72 80 40 145 72 80 104Z" stroke-dasharray="3 4" />
@@ -74,8 +93,24 @@ const { project } = Astro.props;
     color: var(--body);
   }
   .highlight {
-    --face: #ff914c;
-    --edge: #ff681c;
-    stroke: #b6410b;
+    --face: color-mix(in srgb, var(--signal) 23%, var(--card));
+    --edge: color-mix(in srgb, var(--signal) 52%, var(--card));
+    stroke: var(--accent);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :global(.spotlight:is(:hover, :focus-within)) path[stroke-dasharray] {
+      animation: relay 0.42s linear 6;
+    }
+    @keyframes relay {
+      to {
+        stroke-dashoffset: -14;
+      }
+    }
+    :global(.spotlight:is(:hover, :focus-within)) svg {
+      transform: translateY(-3px);
+    }
+    svg {
+      transition: transform 0.35s var(--snap);
+    }
   }
 </style>

@@ -33,8 +33,9 @@ const stages = [
           {label}
           {index < 3 && (
             <div class="wire">
-              <i></i>
-              <i></i>
+              <svg width="100%" height="8" preserveAspectRatio="none">
+                <path d="M0 4H300" stroke="var(--signal)" stroke-width="4" stroke-dasharray="6 18" />
+              </svg>
             </div>
           )}
         </div>
@@ -141,10 +142,11 @@ const stages = [
 </Panel>
 
 <script>
+  import { onPageLoad } from '../../lib/page';
   import { format, labPanel } from '../../lib/lab';
   import { advance, webhookRates } from '../../lib/simulation';
 
-  function setup() {
+  function setup(signal: AbortSignal) {
     const panel = labPanel('webhooks');
     if (!panel) return;
     const { root, get, input, read } = panel;
@@ -168,6 +170,7 @@ const stages = [
       queue = 0,
       seconds = 0;
     let timer: number | undefined;
+    signal.addEventListener('abort', () => clearInterval(timer));
     const history = [0];
     const isolate = input('isolate');
     const isolation = get('.isolation');
@@ -280,12 +283,16 @@ const stages = [
       step(10);
     };
     get('[data-reset]').onclick = () => preset(0);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) running(false);
-    });
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        if (document.hidden) running(false);
+      },
+      { signal },
+    );
     configure(0);
   }
-  setup();
+  onPageLoad(setup);
 </script>
 <style>
   .trend {
@@ -355,17 +362,9 @@ const stages = [
     top: 23px;
     background: var(--muted);
   }
-  .wire i {
+  .wire svg {
     position: absolute;
-    left: 50%;
-    top: -3px;
-    width: 7px;
-    height: 7px;
-    border-radius: 2px;
-    background: var(--signal);
-  }
-  .wire i + i {
-    display: none;
+    top: -4px;
   }
   .worker-row {
     margin-top: 22px;
@@ -396,24 +395,17 @@ const stages = [
     border-color: var(--signal);
     color: var(--accent);
   }
-  :global(#webhooks.blocked) .stage:nth-child(3) i {
+  :global(#webhooks.blocked) .stage:nth-child(3) .wire svg {
     visibility: hidden;
   }
   @media (prefers-reduced-motion: no-preference) {
-    :global(#webhooks.running) .wire i {
-      display: block;
+    :global(#webhooks.running) .wire path {
       animation: travel var(--speed) linear infinite;
-    }
-    :global(#webhooks.running) .wire i + i {
-      animation-delay: calc(-0.5 * var(--speed));
     }
   }
   @keyframes travel {
-    from {
-      left: 0;
-    }
     to {
-      left: calc(100% - 7px);
+      stroke-dashoffset: -48;
     }
   }
   @media (max-width: 540px) {
@@ -438,6 +430,35 @@ const stages = [
     }
     .worker-row {
       gap: 8px;
+    }
+  }
+
+  @media (hover: hover) {
+    .stage:hover {
+      color: var(--accent);
+    }
+    .stage:hover .station {
+      border-color: var(--signal);
+      background: var(--tint);
+      box-shadow:
+        0 0 0 3px var(--bg),
+        0 0 0 4px color-mix(in srgb, var(--signal) 26%, transparent);
+    }
+    .stage:hover .wire,
+    .stage:has(+ .stage:hover) .wire {
+      background: var(--signal);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 24%, transparent);
+    }
+    .trend:hover .plot {
+      border-color: var(--signal);
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .station :global(svg) {
+      transition: transform 0.24s var(--snap);
+    }
+    .stage:hover .station :global(svg) {
+      transform: translateY(-2px) scale(1.09);
     }
   }
 </style>

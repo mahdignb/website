@@ -1,69 +1,362 @@
 ---
+import Transmitter from './Transmitter.astro';
+import MetricText from './MetricText.astro';
 import { getCollection } from 'astro:content';
-import { ArrowUpRight } from '@lucide/astro';
+import { ArrowUpRight, ArrowDown, ChevronDown } from '@lucide/astro';
 import ProjectDiagram from './ProjectDiagram.astro';
-import Tags from './Tags.astro';
-const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 const Heading = Astro.url.pathname === '/' ? 'h3' : 'h2';
-const kavenegarProjects = [
-  'kavenegar-public-api',
-  'kafka-webhook-infrastructure',
-  'sms-delivery-sql-performance',
+const systems = [
+  {
+    id: 'outbound',
+    action: 'Interactive failover demo',
+    href: '#transmitter',
+    diagram: 'transmitter',
+    title: 'Message transmitter migration',
+    metric: '.NET 9 · 10+ providers',
+    problem:
+      'A slow operator could tie up workers needed by other routes. Bulk campaigns also competed with time-sensitive verification codes.',
+    architecture:
+      'I led the migration from legacy .NET to a standalone .NET 9 transmitter. All outbound sends now use one Polly pipeline for isolation, rate limits, retries and failover.',
+    impact:
+      'When one provider slows down, healthy queues keep moving. The transmitter handles SMS, voice, text-to-speech campaigns and local messaging across 10+ providers.',
+    details: [
+      'Bulkhead isolation gives each provider a separate concurrency budget. A stalled operator cannot exhaust another route’s worker pool. I isolated VIP, standard, OTP, scheduled and enterprise queues in Redis and SQL, with parallel in-memory processors and FusionCache across datacenters.',
+      'A fixed window in Redis enforces distributed API quotas with INCRBY and a TTL. A leaky bucket holds bulk traffic to each operator’s packets-per-second limit. A token bucket permits short OTP and VIP bursts.',
+      'Timeouts limit how long workers wait for HTTP and SOAP responses. For retryable failures, exponential backoff with jitter spreads attempts out so workers don’t retry in lockstep.',
+      'Polly circuit breakers move from closed to open to half-open. An open circuit fails fast. A half-open probe checks the route before it accepts normal traffic again.',
+      'When latency rises, AutoSwitch routes sends to the next healthy provider in an automated fallback chain. I coordinated routing across nodes for domestic operators, international networks and local messengers.',
+    ],
+    links: [['Simulate provider failover', 'sms-delivery-sql-performance', '#providers']],
+  },
+  {
+    id: 'api',
+    action: 'Replay the latency drop',
+    href: '/#response-time',
+    diagram: 'kavenegar-public-api',
+    title: 'Public API modernization & latency reduction',
+    metric: '8.5 s → 25 ms',
+    problem:
+      'Customers depended on the existing API contracts. On the send path, key customers waited for a database insert before receiving an ID.',
+    architecture:
+      'I preserved client contracts in the .NET 8 rewrite. To cut latency, I generated IDs in the application and moved database writes to background workers.',
+    impact:
+      'Key customers received a response in 25 ms. Automated contract checks helped protect existing integrations during the migration.',
+    details: [
+      'I moved the API from VB.NET on .NET Framework 4.7 to .NET 8, standardized JSON and XML contracts, revised API-key authentication and exception middleware, moved provider clients to HttpClientFactory and retired legacy SOAP endpoints.',
+      'System.Threading.Channels decoupled message processing from the reply. Redis fixed windows use INCRBY and TTL to enforce quotas for users, administrators and international sends.',
+      'FusionCache provides L1/L2 caching with primary and replica Redis nodes. A dedicated read-only SQL Server DbContext offloads reporting queries.',
+    ],
+    links: [['Read API case study', 'kavenegar-public-api', '']],
+  },
+  {
+    id: 'delivery',
+    action: 'Simulate webhook traffic',
+    href: '/work/kafka-webhook-infrastructure/#webhooks',
+    diagram: 'kafka-webhook-infrastructure',
+    title: 'RabbitMQ delivery & Kafka webhook platform',
+    metric: 'Independent scaling',
+    problem:
+      'Delivery tracking polled the database, and messaging channels ran out at peak load. Webhooks also needed room for sustained traffic growth.',
+    architecture:
+      'I moved tracking to RabbitMQ workers and separated webhook delivery from event producers using a partitioned Kafka stream.',
+    impact:
+      'The new workers eliminated channel exhaustion at peak load. Webhook delivery capacity can grow independently of publishers.',
+    details: [
+      'I used a factory to create workers and an orchestrator to coordinate them. Persistent messages have expiration limits, explicit ACK/NACK handling and requeue rules.',
+      'Workers batch SQL updates with UPDLOCK. A token bucket and Polly limit how frequently workers poll each provider.',
+      'Scheduled retries and health checks handle unavailable webhook endpoints. Versioned contracts and duplicate-callback prevention protect consumers during retries.',
+    ],
+    links: [
+      ['Explore webhook scaling', 'kafka-webhook-infrastructure', ''],
+      ['Bulk SMS case study', 'sms-delivery-sql-performance', ''],
+    ],
+  },
+  {
+    id: 'platform-safety',
+    action: 'Explore platform improvements',
+    href: '/work/#platform',
+    diagram: 'policy',
+    title: 'Abuse prevention, observability & monolith decomposition',
+    metric: '560k+ lines removed',
+    problem:
+      'Abuse checks had to stay consistent across instances. Coupled panel code made services harder to change and production failures harder to isolate.',
+    architecture:
+      'I centralized policy checks, extracted shared SDKs and instrumented the delivery path from API to provider.',
+    impact:
+      'I removed 560k+ lines of coupled panel code. Teams can reuse service contracts and spot rising latency or a growing queue earlier.',
+    details: [
+      'I built a Redis Lua bot detector for atomic duplicate and non-ASCII checks, a Redis-cached Line Link Policy Service, fuzzy anti-phishing filters, an IP Watchdog and end-to-end Blacklist and Block-Receptor APIs.',
+      'I separated panel code from the monorepo and packaged domain models, S3 streaming storage, Redis abstractions and messaging and webhook contracts as internal NuGet SDKs.',
+      'OpenTelemetry captures .NET runtime and process metrics. Prometheus and Grafana expose p95/p99 latency and queue backlogs. Teams and Slack alerts point engineers to service logs in Serilog, Elasticsearch and Kibana.',
+    ],
+    links: [],
+  },
 ];
+const linked = new Set(systems.flatMap((system) => system.links.map((link) => link[1])));
+const more = (await getCollection('work'))
+  .filter((item) => !linked.has(item.id))
+  .sort((a, b) => a.data.order - b.data.order);
 ---
 
-<div class="space-y-4">
-  {projects.map(({ data, id }) => (
-    <a class="entry project" href={`/work/${id}/`}>
-      {kavenegarProjects.includes(id) && (
-        <div class="diagram">
-          <ProjectDiagram project={id} />
-        </div>
-      )}
-      <div class="grow min-w-0">
-        <div class="flex items-start gap-4 justify-between">
+<div class="systems">
+  {systems.map(
+    ({ id, diagram, title, metric, problem, architecture, impact, details, links, href, action }, i) => (
+      <article id={id} class="spotlight">
+        <div class="summary">
           <div>
-            {kavenegarProjects.includes(id) && (
-              <div class="meta mb-2">Kavenegar · Senior Backend Engineer</div>
-            )}
-            <Heading>{data.title}</Heading>
+            <div class="label">Case study 0{i + 1} · Kavenegar</div>
+            <Heading>{title}</Heading>
+            <div class="meta">{metric}</div>
           </div>
-          <ArrowUpRight class="arrow" size={20} />
+          <div class="mini">
+            <ProjectDiagram project={diagram} />
+          </div>
         </div>
-        <p>{data.summary}</p>
-        <Tags tags={data.tags} />
-      </div>
+        <dl>
+          {Object.entries({ Problem: problem, Architecture: architecture, Impact: impact }).map(
+            ([label, body]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>
+                  <MetricText text={body} />
+                </dd>
+              </div>
+            ),
+          )}
+        </dl>
+        <a class="demo-link link" href={href}>
+          {action}
+          {href.startsWith('#') || href.startsWith(Astro.url.pathname + '#') ? (
+            <ArrowDown size={15} />
+          ) : (
+            <ArrowUpRight size={15} />
+          )}
+        </a>
+        <details>
+          <summary>
+            Architecture details <ChevronDown size={17} />
+          </summary>
+          <div>
+            <ul>
+              {details.map((text) => (
+                <li>
+                  <MetricText text={text} />
+                </li>
+              ))}
+            </ul>
+            {links.map(([label, slug, fragment]) => (
+              <a class="link" href={`/work/${slug}/${fragment}`}>
+                {label}
+                <ArrowUpRight size={15} />
+              </a>
+            ))}
+          </div>
+        </details>
+      </article>
+    ),
+  )}
+  {more.map(({ data, id }) => (
+    <a class="entry" href={`/work/${id}/`}>
+      <Heading>{data.title}</Heading>
+      <p>{data.summary}</p>
     </a>
   ))}
 </div>
+<section id="transmitter" aria-labelledby="demo-heading">
+  <div class="label" id="demo-heading">
+    <span>Case study 01 · Interactive architecture demo</span>
+    <span>Message transmitter migration</span>
+  </div>
+  <Transmitter />
+</section>
 <style>
-  .project {
+  #transmitter {
+    margin-top: 38px;
+  }
+  #demo-heading {
     display: flex;
     align-items: center;
-    gap: clamp(24px, 3vw, 48px);
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    letter-spacing: 0.045em;
+    line-height: 1.6;
   }
-  .diagram {
-    flex: 0 0 17%;
-    max-width: 175px;
+  #demo-heading span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  #demo-heading span:first-child::after {
+    content: '';
+    height: 1px;
+    width: 36px;
+    background: var(--rule);
+  }
+  #demo-heading span:last-child {
+    color: var(--body);
   }
   @media (max-width: 700px) {
-    .project {
-      position: relative;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 12px;
+    #demo-heading {
+      display: grid;
+      gap: 2px;
+      font-size: 0.67rem;
     }
-    .project :global(.arrow) {
-      position: absolute;
-      top: 20px;
-      right: 18px;
+    #demo-heading span:first-child::after {
+      display: none;
     }
-    .project .meta {
-      font-size: 0.75rem;
+  }
+  .systems {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 18px;
+  }
+  article {
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 0 clamp(18px, 2.1vw, 28px);
+  }
+  .summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--rule);
+    min-height: 148px;
+  }
+  .mini {
+    width: 24%;
+    flex-shrink: 0;
+  }
+  h2,
+  h3 {
+    font-size: clamp(1.25rem, 1.8vw, 1.45rem);
+    font-weight: 620;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+    margin: 8px 0;
+  }
+  .meta {
+    color: var(--body);
+    font-weight: 550;
+  }
+  dl {
+    padding: 20px 0;
+    display: grid;
+    gap: 16px;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 6.25rem 1fr;
+    gap: 8px;
+  }
+  dt {
+    font: 500 0.78rem/1.6 var(--font-mono);
+    color: var(--muted);
+    padding-top: 2px;
+  }
+  dd,
+  li {
+    font-size: 0.928rem;
+    line-height: 1.58;
+    color: var(--body);
+    text-wrap: pretty;
+  }
+  details {
+    border-top: 1px solid var(--rule);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+    font-weight: 550;
+    cursor: pointer;
+    font-size: 0.88rem;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] summary {
+    color: var(--accent);
+  }
+  details[open] summary svg {
+    transform: rotate(180deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    summary svg {
+      transition: transform 0.24s var(--snap);
     }
-    .diagram {
-      width: 125px;
-      align-self: center;
+  }
+  details > div {
+    padding-bottom: 22px;
+  }
+  ul {
+    list-style: disc;
+    padding-left: 17px;
+  }
+  li + li {
+    margin-top: 12px;
+  }
+  li::marker {
+    color: var(--accent);
+  }
+  details .link {
+    margin: 18px 18px 0 0;
+  }
+  .demo-link {
+    margin: 0 0 16px;
+    align-self: start;
+    color: var(--accent);
+  }
+  @media (hover: hover) {
+    .demo-link:hover {
+      text-decoration: underline;
+    }
+  }
+  @media (min-width: 941px) {
+    article:not(:has(details[open])) {
+      align-self: stretch;
+    }
+    .demo-link {
+      margin-top: auto;
+    }
+    article:has(+ article details[open]):nth-child(odd),
+    article:has(details[open]):nth-child(odd) + article {
+      align-self: start;
+    }
+  }
+  @media (max-width: 940px) {
+    .systems {
+      grid-template-columns: 1fr;
+    }
+    .mini {
+      max-width: 118px;
+    }
+    .summary {
+      min-height: 122px;
+    }
+  }
+  @media (max-width: 570px) {
+    dl > div {
+      grid-template-columns: 1fr;
+      gap: 3px;
+    }
+    .label {
+      font-size: 0.64rem;
+    }
+    .mini {
+      width: 25%;
+    }
+    dt {
+      font-weight: 550;
+      color: var(--ink);
     }
   }
 </style>

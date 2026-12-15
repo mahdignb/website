@@ -1,4 +1,5 @@
 ---
+import MetricText from '../../components/MetricText.astro';
 import { Database, ChartNoAxesCombined, Package, ListChecks } from '@lucide/astro';
 import Site from '../../layouts/Site.astro';
 import Projects from '../../components/Projects.astro';
@@ -32,12 +33,12 @@ const highlights = [
 ---
 
 <Site
-  title="Selected Work"
+  title="Selected Systems"
   description="How Mahdi Ghanbari protected API compatibility, designed webhook delivery for higher throughput and kept SMS moving during provider slowdowns."
 >
   <div class="page wide">
     <p class="eyebrow">Engineering case studies</p>
-    <h1>Selected Work</h1>
+    <h1>Selected Systems</h1>
     <Projects />
     <section class="mt-16" id="platform">
       <h2 class="mb-6">Platform engineering at Kavenegar</h2>
@@ -45,10 +46,12 @@ const highlights = [
         {highlights.map(({ icon: Icon, title, detail }) => (
           <article class="entry">
             <h3 class="flex gap-3 items-center">
-              <Icon size={20} class="shrink-0 text-[var(--accent)]" />
+              <Icon size={20} class="shrink-0 text-[var(--body)]" />
               {title}
             </h3>
-            <p>{detail}</p>
+            <p>
+              <MetricText text={detail} />
+            </p>
           </article>
         ))}
       </div>

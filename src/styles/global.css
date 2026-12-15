@@ -9,27 +9,33 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 :root {
+  --snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --glow: 5%;
+  --tint: color-mix(in srgb, var(--signal) 6%, var(--card));
   --bg: #fafafa;
   --card: #fff;
   --surface: #f4f4f5;
   --ink: #141416;
   --body: #48484f;
   --muted: #66666f;
-  --rule: #e2e2e6;
-  --signal: #f35813;
-  --accent: #bd3b06;
+  --rule: rgb(228 228 231 / 80%);
+  --signal: #0ea5e9;
+  --online: #10b981;
+  --accent: #03699d;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
+  --glow: 9%;
   --bg: #09090b;
-  --card: #121214;
-  --surface: #1c1c20;
+  --card: color-mix(in srgb, #18181b 60%, var(--bg));
+  --surface: color-mix(in srgb, #18181b 90%, var(--bg));
   --ink: #f7f7f8;
   --body: #c6c6ce;
   --muted: #a1a1ab;
-  --rule: #2a2a30;
-  --signal: #ff6b25;
-  --accent: #ff864b;
+  --rule: rgb(39 39 42 / 70%);
+  --signal: #38bdf8;
+  --online: #34d399;
+  --accent: #38bdf8;
 }
 
 html {
@@ -72,19 +78,22 @@ nav a {
   position: relative;
   height: 100%;
 }
-nav [aria-current]::after {
+nav a::after {
   content: '';
   position: absolute;
   inset: auto 0 -1px;
   height: 2px;
   background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+nav a:is([aria-current], :focus-visible)::after {
+  transform: scaleX(1);
 }
 a,
 button {
-  @apply transition-colors duration-150 underline-offset-4;
+  @apply underline-offset-4;
 }
-a:hover,
-button:hover,
 [aria-current] {
   color: var(--accent);
 }
@@ -105,12 +114,10 @@ button:hover,
 html:not([data-theme]) #theme {
   display: none;
 }
-#theme:hover {
-  background: var(--surface);
-}
 [data-theme='dark'] #theme svg:first-child,
 html:not([data-theme='dark']) #theme svg:last-child {
-  display: none;
+  opacity: 0;
+  transform: rotate(-80deg) scale(0.5);
 }
 .link,
 footer a {
@@ -126,7 +133,6 @@ footer.frame {
   padding: 2rem 0 2.5rem;
   border-top: 1px solid var(--rule);
 }
-footer span,
 .meta,
 .eyebrow {
   @apply font-mono tabular-nums;
@@ -146,8 +152,8 @@ footer span,
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--signal);
-  outline: 4px solid color-mix(in srgb, var(--signal) 13%, transparent);
+  background: var(--muted);
+  outline: 4px solid var(--surface);
   margin-left: 4px;
 }
 h1,
@@ -155,11 +161,12 @@ h2,
 h3 {
   @apply tracking-tight text-balance;
 }
-h1 {
+.page h1 {
   font-size: clamp(2.15rem, 4vw, 3.25rem);
   letter-spacing: -0.052em;
   font-weight: 665;
   line-height: 1.12;
+  margin: 18px 0 2rem;
 }
 h2,
 .page .prose h2 {
@@ -175,9 +182,6 @@ h2,
 .page.wide {
   @apply max-w-5xl;
 }
-.page h1 {
-  margin: 18px 0 2rem;
-}
 .page .lead {
   font-size: clamp(1.125rem, 1.5vw, 1.25rem);
   color: var(--body);
@@ -190,8 +194,8 @@ h2,
   --tw-prose-body: var(--body);
   --tw-prose-headings: var(--ink);
   --tw-prose-bold: var(--ink);
-  --tw-prose-bullets: var(--signal);
-  --tw-prose-links: var(--ink);
+  --tw-prose-bullets: var(--muted);
+  --tw-prose-links: var(--accent);
 }
 .prose h2 {
   margin: 4rem 0 1.125rem;
@@ -200,12 +204,9 @@ h2,
 }
 .page p a {
   text-decoration: underline;
-  text-decoration-color: var(--muted);
-  font-weight: 520;
-}
-.page p a:hover {
   color: var(--accent);
-  text-decoration-color: currentColor;
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  font-weight: 520;
 }
 
 .entry {
@@ -214,10 +215,6 @@ h2,
   border: 1px solid var(--rule);
   border-radius: 14px;
   background: var(--card);
-}
-a.entry:is(:hover, :focus-visible) {
-  border-color: color-mix(in srgb, var(--signal) 65%, var(--rule));
-  color: var(--ink);
 }
 .entry :is(h2, h3) {
   font-size: 1.25rem;
@@ -237,9 +234,8 @@ a.entry:is(:hover, :focus-visible) {
 .entry .arrow {
   color: var(--muted);
   flex: none;
-  transition: color 0.15s;
 }
-a.entry:is(:hover, :focus-visible) .arrow {
+a.entry:focus-visible .arrow {
   color: var(--accent);
 }
 .tags {
@@ -289,6 +285,7 @@ a.entry:is(:hover, :focus-visible) .arrow {
   *::before,
   *::after {
     transition: none !important;
+    animation: none !important;
   }
 }
 .metrics span {
@@ -297,4 +294,157 @@ a.entry:is(:hover, :focus-visible) .arrow {
   padding: 0.18rem 0.5rem;
   background: color-mix(in srgb, var(--signal) 8%, transparent);
   border-radius: 5px;
+}
+
+#theme svg {
+  grid-area: 1/1;
+}
+time,
+.number,
+.label,
+.metrics {
+  @apply font-mono tabular-nums;
+}
+.label {
+  font-size: 0.73rem;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+}
+:where(.spotlight, .entry) {
+  position: relative;
+  isolation: isolate;
+  --edge-strength: 45%;
+}
+a.entry {
+  --edge-strength: 65%;
+}
+main.frame :is(.entry, .spotlight):focus-within {
+  border-color: color-mix(in srgb, var(--signal) var(--edge-strength), var(--rule));
+}
+@media (hover: hover) {
+  a:hover,
+  button:enabled:hover,
+  summary:hover {
+    color: var(--accent);
+  }
+  nav a:hover::after {
+    transform: scaleX(1);
+  }
+  #theme:hover {
+    background: var(--surface);
+    border-color: var(--signal);
+  }
+  .page p a:hover {
+    text-decoration-color: currentColor;
+  }
+  main.frame :is(.entry, .spotlight):hover {
+    border-color: color-mix(in srgb, var(--signal) var(--edge-strength), var(--rule));
+  }
+  a.entry:hover {
+    color: var(--ink);
+  }
+  a.entry:hover .arrow {
+    color: var(--accent);
+  }
+  .tags li:hover,
+  .metrics span:hover {
+    color: var(--accent);
+    background-color: var(--tint);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 45%, transparent);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.spotlight, .entry)::before,
+  :is(.spotlight, .entry)::after {
+    content: '';
+    inset: -1px;
+    border-radius: inherit;
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    background: radial-gradient(
+      300px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      color-mix(in srgb, var(--signal) var(--glow), transparent),
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 0.25s var(--snap);
+  }
+  /* The second pass paints just the existing one-pixel edge. */
+  :is(.spotlight, .entry)::after {
+    --glow: 85%;
+    padding: 1px;
+    mask:
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    mask-composite: exclude;
+  }
+  :is(.spotlight, .entry):hover::before,
+  :is(.spotlight, .entry):hover::after {
+    opacity: 1;
+  }
+  .link:hover svg {
+    transform: translateX(2px);
+  }
+  a.entry:hover .arrow,
+  footer a:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  select,
+  summary,
+  .entry,
+  .spotlight,
+  .tags li,
+  .metrics span {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      border-color 150ms,
+      text-decoration-color 150ms,
+      box-shadow 150ms;
+  }
+  #theme svg {
+    transition:
+      transform 0.35s var(--snap),
+      opacity 0.2s var(--snap);
+  }
+  nav a::after,
+  .link svg,
+  a.entry .arrow,
+  footer a svg {
+    transition:
+      transform 0.22s var(--snap),
+      color 150ms;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  details[open] > :not(summary) {
+    animation: rise 0.24s var(--snap) backwards;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.18s;
+    animation-timing-function: var(--snap);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

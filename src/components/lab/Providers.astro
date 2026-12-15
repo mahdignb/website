@@ -91,8 +91,9 @@ import Panel from './Panel.astro';
   </Fragment>
 </Panel>
 <script>
+  import { onPageLoad } from '../../lib/page';
   import { labPanel } from '../../lib/lab';
-  function setup() {
+  function setup(signal: AbortSignal) {
     const panel = labPanel('providers');
     if (!panel) return;
     const { root, get } = panel;
@@ -107,6 +108,7 @@ import Panel from './Panel.astro';
     }));
     const history = get('ol');
     let timer: number | undefined;
+    signal.addEventListener('abort', () => clearInterval(timer));
     let active = -1;
     function log(message: string) {
       get('.insight').textContent = message;
@@ -219,7 +221,7 @@ import Panel from './Panel.astro';
     };
     reset();
   }
-  setup();
+  onPageLoad(setup);
 </script>
 <style>
   .lab-diagram {
@@ -298,12 +300,12 @@ import Panel from './Panel.astro';
   }
   @media (prefers-reduced-motion: no-preference) {
     .paths path.selected {
-      animation: flow 1.6s linear 2;
+      animation: flow 0.4s linear 8;
     }
   }
   @keyframes flow {
     to {
-      stroke-dashoffset: -36;
+      stroke-dashoffset: -9;
     }
   }
   @media (max-width: 640px) {
@@ -326,6 +328,27 @@ import Panel from './Panel.astro';
     }
     .state {
       font-size: 11px;
+    }
+  }
+
+  @media (hover: hover) {
+    .provider:hover,
+    .router:hover,
+    .lab-diagram:has(.provider:hover) .router {
+      background: var(--tint);
+      color: var(--accent);
+      border-color: var(--signal);
+    }
+    .lab-diagram:has(.provider:nth-child(1):hover) .paths path:nth-child(1),
+    .lab-diagram:has(.provider:nth-child(2):hover) .paths path:nth-child(2),
+    .lab-diagram:has(.provider:nth-child(3):hover) .paths path:nth-child(3),
+    .lab-diagram:has(.router:hover) .paths path {
+      stroke: var(--signal);
+      stroke-width: 2.5;
+      opacity: 1;
+    }
+    .provider:hover .state {
+      color: var(--accent);
     }
   }
 </style>

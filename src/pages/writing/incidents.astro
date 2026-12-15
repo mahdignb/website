@@ -1,4 +1,5 @@
 ---
+import MetricText from '../../components/MetricText.astro';
 import { ArrowLeft } from '@lucide/astro';
 import Site from '../../layouts/Site.astro';
 const examples = [
@@ -103,7 +104,9 @@ const examples = [
         }).map(([title, detail]) => (
           <details class="border-t border-[var(--rule)] py-3">
             <summary class="cursor-pointer font-medium hover:text-[var(--accent)]">{title}</summary>
-            <p>{detail}</p>
+            <p>
+              <MetricText text={detail} />
+            </p>
           </details>
         ))}
         <a class="link mt-4" href={item.link}>

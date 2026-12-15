@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { isPublicWriting } from '../../lib/writing';
 import { ArrowUpRight, Timer, Network, Route, Database, BookOpen, Activity } from '@lucide/astro';
 import Tags from '../../components/Tags.astro';
 import Site from '../../layouts/Site.astro';
@@ -29,7 +30,7 @@ const labs = [
     detail: 'Replay the first 25 milliseconds at 100× slower speed.',
   },
 ];
-const notes = (await getCollection('writing')).sort(
+const notes = (await getCollection('writing', isPublicWriting)).sort(
   (a, b) => (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0),
 );
 ---
@@ -48,7 +49,7 @@ const notes = (await getCollection('writing')).sort(
       {labs.map(({ icon: Icon, title, href, detail }) => (
         <a class="entry" href={href}>
           <div class="flex justify-between mb-4">
-            <Icon size={22} color="var(--accent)" />
+            <Icon size={22} color="var(--body)" />
             <ArrowUpRight size={19} class="arrow" />
           </div>
           <h3>{title}</h3>
@@ -60,14 +61,14 @@ const notes = (await getCollection('writing')).sort(
     <div class="space-y-4">
       <a class="entry" href="/writing/decisions/">
         <h3 class="flex gap-3 items-center">
-          <BookOpen size={20} color="var(--accent)" class="shrink-0" />
+          <BookOpen size={20} color="var(--body)" class="shrink-0" />
           Engineering decision records
         </h3>
         <p>Four choices at Kavenegar, the constraints behind them and the trade-offs they introduced.</p>
       </a>
       <a class="entry" href="/writing/incidents/">
         <h3 class="flex gap-3 items-center">
-          <Activity size={20} color="var(--accent)" class="shrink-0" />
+          <Activity size={20} color="var(--body)" class="shrink-0" />
           Incident walkthroughs
         </h3>
         <p>
@@ -78,10 +79,7 @@ const notes = (await getCollection('writing')).sort(
       {notes.map(({ data, id }) => (
         <a class="entry" href={`/writing/${id}/`}>
           <div class="flex items-center justify-between gap-3">
-            <div class="meta">
-              {data.published?.toISOString().slice(0, 10) ??
-                (id === 'performance-engineering-lab' ? 'Interactive lab' : 'Planned · Outline')}
-            </div>
+            <div class="meta">{data.published?.toISOString().slice(0, 10) ?? 'Interactive lab'}</div>
             <ArrowUpRight class="arrow" size={20} />
           </div>
           <h3 class="mt-2">{data.title}</h3>

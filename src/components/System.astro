@@ -46,10 +46,10 @@ const packets = [
       <stop offset="1" stop-color="var(--shade)" />
     </linearGradient>
     <linearGradient id="core">
-      <stop stop-color="#ff7027" />
-      <stop offset=".48" stop-color="#ff8b3e" />
-      <stop offset=".52" stop-color="#f3540d" />
-      <stop offset="1" stop-color="#cb3902" />
+      <stop stop-color="#489dcc" />
+      <stop offset=".48" stop-color="#70bee5" />
+      <stop offset=".52" stop-color="#409bca" />
+      <stop offset="1" stop-color="#2177a6" />
     </linearGradient>
     <path
       id="plate"
@@ -63,7 +63,7 @@ const packets = [
       <g transform="matrix(1 .5 0 1 -126 16)" stroke-width="1">
         <rect width="34" height="7" rx="2" fill="#25252a" />
         {[5, 12, 19, 26].map((x) => (
-          <circle cx={x} cy="3.5" r="1.5" fill="#ff803f" stroke="none" />
+          <circle cx={x} cy="3.5" r="1.5" fill="#7dd3fc" stroke="none" />
         ))}
         <rect x="79" width="32" height="9" fill="url(#vents)" stroke="none" opacity=".75" />
       </g>
@@ -79,10 +79,10 @@ const packets = [
         fill="url(#top)"
       />
     </g>
-    <g id="packet" stroke="#bc3902" stroke-width=".8">
-      <path d="M-8 0 0 -4 8 0 0 4Z" fill="#ff9a54" />
-      <path d="M-8 0 0 4V13L-8 9Z" fill="#ff7026" />
-      <path d="M8 0 0 4V13L8 9Z" fill="#ed4800" />
+    <g id="packet" stroke="#0369a1" stroke-width=".8">
+      <path d="M-8 0 0 -4 8 0 0 4Z" fill="#bae6fd" />
+      <path d="M-8 0 0 4V13L-8 9Z" fill="#38bdf8" />
+      <path d="M8 0 0 4V13L8 9Z" fill="#0284c7" />
     </g>
   </defs>
 
@@ -120,6 +120,7 @@ const packets = [
     <path d="M72 196 130 225 166 207M522 201 464 230 428 212M112 386 214 335M488 386 386 335" opacity=".45" />
     <path
       d="M96 130V186L196 236M506 125V183L406 233M94 354 192 305M506 354 408 305M236 374 348 430 405 402"
+      class="buses"
       stroke="var(--signal)"
       stroke-width="2"
     />
@@ -145,18 +146,18 @@ const packets = [
     <use href="#plate" transform="scale(.84)" fill="var(--shade)" stroke="var(--line)" />
     <use href="#plate" transform="scale(.72)" fill="var(--edge)" stroke="var(--line)" />
   </g>
-  <g transform="translate(300 224)" stroke="#b53a07" stroke-width="1.25">
+  <g transform="translate(300 224)" stroke="#10658f" stroke-width="1.25">
     <use href="#wall" fill="url(#core)" />
-    <use href="#plate" fill="#ff8b43" />
-    <use href="#plate" transform="scale(.88)" fill="#f35a16" />
-    <path d="M-138 22 -10 86Q0 91 10 86L138 22" stroke="#ffb675" />
-    <g transform="matrix(1 .5 0 1 -121 18)" fill="#ffe4ce" stroke="none">
+    <use href="#plate" fill="#88c9eb" />
+    <use href="#plate" transform="scale(.88)" fill="#449fcd" />
+    <path d="M-138 22 -10 86Q0 91 10 86L138 22" stroke="#bae6fd" />
+    <g transform="matrix(1 .5 0 1 -121 18)" fill="#e0f2fe" stroke="none">
       {[0, 9, 18].map((x) => (
         <circle cx={x} r="2.5" />
       ))}
-      <rect x="60" y="-3" width="38" height="6" rx="2" fill="#bc3700" />
+      <rect x="60" y="-3" width="38" height="6" rx="2" fill="#075985" />
     </g>
-    <g transform="matrix(1 -.5 0 1 30 68)" stroke="#ffca97" stroke-width="3">
+    <g transform="matrix(1 -.5 0 1 30 68)" stroke="#bae6fd" stroke-width="3">
       <path d="M0 0h19M27 0h8M43 0h30" />
     </g>
   </g>
@@ -238,6 +239,17 @@ const packets = [
     --edge: #1d1d21;
     --shade: #101013;
     --line: #bdbdc6;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .buses {
+      stroke-dasharray: 6 4;
+      animation: transfer 0.45s linear 8;
+    }
+    @keyframes transfer {
+      to {
+        stroke-dashoffset: -10;
+      }
+    }
   }
   @media (max-width: 800px) {
     .system {

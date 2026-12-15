@@ -39,10 +39,6 @@
   background: var(--bg);
   min-height: 36px;
 }
-.lab button:hover,
-.lab select:hover {
-  border-color: var(--signal);
-}
 .lab button[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--tint);
@@ -52,9 +48,6 @@
   background: var(--ink);
   color: var(--bg);
   border-color: var(--ink);
-}
-.lab .primary-action:hover {
-  background: var(--accent);
 }
 .lab-actions {
   display: flex;
@@ -129,9 +122,6 @@
 .lab summary {
   width: fit-content;
 }
-.lab summary:hover {
-  color: var(--accent);
-}
 .lab details p,
 .lab noscript p {
   margin-top: 10px;
@@ -155,5 +145,36 @@
   }
   .lab .meta {
     font-size: 0.6875rem;
+  }
+}
+
+@media (hover: hover) {
+  .lab button:hover,
+  .lab select:hover,
+  .lab-diagram:hover {
+    border-color: var(--signal);
+  }
+  .lab .primary-action:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .lab-range:hover,
+  .lab-metrics div:hover dd {
+    color: var(--accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab :is(.lab-diagram, .router, .provider, .station, .wire, .stage, .state, .plot, .point, .lab-range, dd) {
+    transition:
+      color 0.15s,
+      border-color 0.15s,
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .lab-diagram path {
+    transition:
+      stroke 0.15s,
+      stroke-width 0.15s,
+      opacity 0.15s;
   }
 }

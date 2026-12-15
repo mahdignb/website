@@ -1,0 +1,341 @@
+---
+import MetricText from './MetricText.astro';
+import {
+  Layers,
+  HeartPulse,
+  Bot,
+  ArrowRight,
+  Braces,
+  Database,
+  Network,
+  Activity,
+  GraduationCap,
+} from '@lucide/astro';
+import Mentorship from './Mentorship.astro';
+const roles = [
+  {
+    name: 'Kavenegar',
+    icon: Layers,
+    period: 'Nov 2023 – Present',
+    titles: ['Software Engineer', 'Senior Software Engineer', 'Senior Backend Engineer (Technical Fellow)'],
+    bullets: [
+      'Led the move to a .NET 9 transmitter for all outbound sends. Isolated queues and latency-based failover kept messages moving across 10+ providers.',
+      'Rewrote the public API on .NET 8 for 30M+ daily requests. Offloaded reporting queries and cached frequent reads with FusionCache and Redis.',
+      'Cut response time for key customers from 8.5 s to 25 ms by generating IDs in the application and using System.Threading.Channels for asynchronous processing of database inserts.',
+      'Replaced database polling with RabbitMQ delivery workers. Designed the Kafka webhook pipeline so we could scale consumers independently as traffic grows.',
+      'Built Redis Lua abuse checks and phishing filters. Added end-to-end tracing and alerts for p99 latency, failures and queue backlogs.',
+      'Removed 560k+ lines of coupled panel code, extracted internal NuGet SDKs and raised automated test coverage from 0% to 60%+ with xUnit in GitLab CI/CD.',
+    ],
+  },
+  {
+    name: 'RSYNTECH',
+    icon: HeartPulse,
+    period: 'Jul 2021 – Nov 2023',
+    titles: ['Back-End Developer'],
+    bullets: [
+      'Built .NET Core healthcare platforms with Clean Architecture and used MediatR to separate queries from updates with CQRS.',
+      'Designed schemas and migrations, optimized EF Core queries and scheduled recurring jobs with Hangfire. I also automated backups and deployments.',
+      'Practiced test-driven development with xUnit, documented API behavior for the front-end team and mentored junior engineers through code reviews.',
+    ],
+  },
+  {
+    name: 'MRL SSL',
+    icon: Bot,
+    period: 'Oct 2019 – Mar 2020',
+    titles: ['C# Developer'],
+    bullets: [
+      'Developed C# and .NET software components for a robotic soccer platform at the Mechatronics Research Lab.',
+    ],
+  },
+];
+const stack = [
+  {
+    icon: Braces,
+    title: 'Backend & Runtime',
+    items: ['C#', '.NET 8', '.NET 9', 'ASP.NET Core', 'EF Core', 'Go (Familiar)'],
+  },
+  {
+    icon: Database,
+    title: 'Data & Messaging',
+    items: ['SQL Server', 'PostgreSQL', 'Redis (Lua, Master/Slave)', 'FusionCache', 'Kafka', 'RabbitMQ'],
+  },
+  {
+    icon: Network,
+    title: 'Architecture & Resilience',
+    items: [
+      'Rate Limiting (Token Bucket, Leaky Bucket, Fixed Window)',
+      'Polly (Circuit Breaker, Bulkhead, Retries, Fallbacks)',
+      'System.Threading.Channels',
+      'CQRS',
+      'Clean Architecture',
+    ],
+  },
+  {
+    icon: Activity,
+    title: 'Observability, Testing & Infra',
+    items: [
+      'OpenTelemetry',
+      'Prometheus',
+      'Grafana',
+      'Elasticsearch',
+      'Kibana',
+      'xUnit',
+      'NSubstitute',
+      'Testcontainers',
+      'Docker',
+      'Linux',
+      'GitLab CI/CD',
+      'Kubernetes (Familiar)',
+    ],
+  },
+];
+---
+
+<div class="career space-y-16 lg:space-y-20">
+  <section id="experience">
+    <h2 class="mb-6">Career Progression</h2>
+    <ol class="timeline">
+      {roles.map(({ name, icon: Icon, period, titles, bullets }) => (
+        <li class="milestone">
+          <div class="entry">
+            <div class="flex flex-wrap gap-2 items-center justify-between">
+              <h3 class="flex items-center gap-2.5">
+                <Icon size={20} color="var(--body)" />
+                {name}
+              </h3>
+              <span class="meta">{period}</span>
+            </div>
+            <div class="roles flex flex-wrap gap-x-2 gap-y-1 mt-3">
+              {titles.map((title, i) => (
+                <span class="inline-flex items-center gap-2">
+                  {i > 0 && <ArrowRight size={14} color="var(--muted)" />}
+                  {title}
+                </span>
+              ))}
+            </div>
+            <ul>
+              {bullets.map((text) => (
+                <li>
+                  <MetricText text={text} />
+                </li>
+              ))}
+            </ul>
+            {name === 'Kavenegar' && (
+              <a class="link mt-5" href="/#response-time">
+                See the request path <ArrowRight size={15} />
+              </a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <Mentorship />
+  <section id="stack">
+    <h2 class="mb-6">Technical Stack</h2>
+    <div class="grid md:grid-cols-2 gap-4">
+      {stack.map(({ title, items, icon: Icon }) => (
+        <section class="entry spotlight">
+          <h3 class="flex items-center gap-3">
+            <Icon class="shrink-0" size={19} color="var(--body)" />
+            {title}
+          </h3>
+          <ul class="tags mt-5">
+            {items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+  <section class="personal" id="beyond-code">
+    <div>
+      <h2>Beyond code</h2>
+      <p>
+        I got my start writing C# for soccer robots. These days, I’m curious about how distributed systems
+        behave under pressure and what AI can learn from the way people make decisions.
+      </p>
+      <p>
+        Outside work, I read about business and psychology, listen to podcasts and unwind with video games.
+      </p>
+      {Astro.url.pathname === '/' && (
+        <a class="link mt-5" href="/about/#principles">
+          My engineering principles <ArrowRight size={16} />
+        </a>
+      )}
+    </div>
+    <div class="education">
+      <h2>Education</h2>
+      <p class="flex items-center gap-2">
+        <GraduationCap size={19} />
+        Qazvin Islamic Azad University
+      </p>
+      <ul>
+        <li>
+          M.Sc. in Artificial Intelligence <span class="meta">2024 – Present</span>
+        </li>
+        <li>
+          B.Sc. in Computer Engineering <span class="meta">2019 – 2023</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+</div>
+<script>
+  import { onPageLoad } from '../lib/page';
+  onPageLoad((signal) => {
+    const timeline = document.querySelector<HTMLElement>('#experience .timeline');
+    if (
+      !timeline ||
+      !('IntersectionObserver' in window) ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    timeline.classList.add('trace');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting && entry.boundingClientRect.top > 0) continue;
+          entry.target.classList.add('seen');
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    );
+    timeline.querySelectorAll('.milestone').forEach((el) => observer.observe(el));
+    signal.addEventListener('abort', () => observer.disconnect());
+  });
+</script>
+<style>
+  .milestone {
+    position: relative;
+    padding-left: 34px;
+  }
+  .milestone:not(:last-child) {
+    padding-bottom: 18px;
+  }
+  .milestone:not(:last-child)::before {
+    position: absolute;
+    content: '';
+    background: var(--signal);
+    opacity: 0.55;
+    width: 1px;
+    left: 6px;
+    top: 36px;
+    height: 100%;
+    transform-origin: top;
+  }
+  .milestone::after {
+    position: absolute;
+    content: '';
+    left: 2px;
+    top: 32px;
+    width: 9px;
+    height: 9px;
+    border-radius: 100%;
+    background: var(--signal);
+    box-shadow:
+      0 0 0 4px var(--bg),
+      0 0 0 5px var(--rule);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .trace .milestone::before {
+      transform: scaleY(0);
+      transition: transform 0.45s var(--snap);
+    }
+    .trace .milestone.seen::before {
+      transform: scaleY(1);
+    }
+    .trace .milestone::after {
+      opacity: 0.25;
+      transform: scale(0.75);
+      transition:
+        opacity 0.3s var(--snap),
+        transform 0.3s var(--snap);
+    }
+    .trace .milestone.seen::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  .roles {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--body);
+  }
+  .roles span:last-child {
+    font-weight: 550;
+    color: var(--accent);
+  }
+  .timeline ul {
+    list-style: disc;
+    padding-left: 18px;
+    margin-top: 18px;
+  }
+  .timeline ul li {
+    font-size: 0.96rem;
+    line-height: 1.62;
+    color: var(--body);
+    max-width: 49rem;
+    padding-left: 4px;
+  }
+  .timeline ul li + li {
+    margin-top: 8px;
+  }
+  .timeline ul li::marker {
+    color: var(--muted);
+  }
+  .personal {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(32px, 7vw, 92px);
+    padding-top: clamp(32px, 4vw, 52px);
+    border-top: 1px solid var(--rule);
+  }
+  .education p {
+    font-size: 0.938rem;
+  }
+  .education li {
+    display: flex;
+    align-items: baseline;
+    gap: 5px 12px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    font-weight: 520;
+    border-top: 1px solid var(--rule);
+    padding: 14px 0;
+  }
+  .education ul {
+    margin-top: 20px;
+  }
+  .roles span {
+    font-weight: 500;
+  }
+  p {
+    margin-top: 16px;
+    line-height: 1.68;
+    color: var(--body);
+    max-width: 42rem;
+  }
+  .spotlight h3 {
+    font-size: 1.065rem;
+  }
+  .tags li {
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    line-height: 1.65;
+  }
+  @media (max-width: 850px) {
+    .personal {
+      grid-template-columns: 1fr;
+    }
+    .roles {
+      flex-direction: column;
+    }
+    .milestone {
+      padding-left: 22px;
+    }
+  }
+</style>

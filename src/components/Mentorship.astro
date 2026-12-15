@@ -3,53 +3,95 @@ import { ArrowUpRight, MessagesSquare } from '@lucide/astro';
 import { contacts } from '../links';
 ---
 
-<section aria-labelledby="mentorship">
-  <h2 id="mentorship" class="flex items-center gap-3">
-    <MessagesSquare size={23} color="var(--signal)" /> Mentorship
-  </h2>
-  <dl class="my-5 flex gap-7">
-    <div>
-      <dt>Mentorship sessions</dt>
-      <dd>50</dd>
-    </div>
-    <div>
-      <dt>Mentorship minutes</dt>
-      <dd>1,000</dd>
-    </div>
-  </dl>
-  <a class="link" href={contacts.LinkedIn}>
-    LinkedIn profile <ArrowUpRight size={16} />
-  </a>
+<section class="spotlight" id="mentorship" aria-labelledby="mentorship-heading">
+  <div>
+    <h2 id="mentorship-heading">Mentorship & engineering enablement</h2>
+    <p>
+      In code reviews, I ask junior engineers to walk me through the failure a test prevents and how they’ll
+      know a change is safe to ship. I also help new teammates get started with our internal NuGet SDKs so
+      they can build on shared code from their first integration.
+    </p>
+    <a class="link" href={contacts.LinkedIn}>
+      Connect on LinkedIn <ArrowUpRight size={16} />
+    </a>
+  </div>
+  <div class="figures">
+    <MessagesSquare size={30} stroke-width={1.5} color="var(--accent)" />
+    <dl>
+      <div>
+        <dt>Mentorship sessions</dt>
+        <dd>50+</dd>
+      </div>
+      <div>
+        <dt>Mentorship minutes</dt>
+        <dd>1,000+</dd>
+      </div>
+    </dl>
+  </div>
 </section>
 <style>
+  section {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1.45fr 1fr;
+    gap: clamp(24px, 4vw, 60px);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--card);
+    padding: clamp(22px, 3.3vw, 46px);
+  }
+  p {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--body);
+    margin: 16px 0 20px;
+    text-wrap: pretty;
+  }
+  .figures {
+    border-left: 1px solid var(--rule);
+    padding: 10px 0 10px clamp(24px, 4vw, 60px);
+  }
+  dl {
+    display: flex;
+    gap: clamp(16px, 2.4vw, 32px);
+    margin-top: 22px;
+  }
   dl div {
     display: flex;
     flex-direction: column-reverse;
     justify-content: flex-end;
-    gap: 0.25rem;
-  }
-  dl div + div {
-    border-left: 1px solid var(--rule);
-    padding-left: 1.75rem;
+    gap: 6px;
   }
   dt {
     color: var(--body);
     font-size: 0.875rem;
+    text-wrap: balance;
+  }
+  @media (min-width: 851px) and (max-width: 1090px) {
+    dt {
+      max-width: 11ch;
+    }
   }
   dd {
-    font: 600 2rem/1.2 var(--font-mono);
-    letter-spacing: -0.05em;
+    font: 600 clamp(1.75rem, 2.8vw, 2.25rem)/1.2 var(--font-mono);
+    letter-spacing: -0.055em;
     font-variant-numeric: tabular-nums;
   }
-  @media (max-width: 430px) {
+  @media (max-width: 850px) {
+    section {
+      grid-template-columns: 1fr;
+    }
+    .figures {
+      border: none;
+      border-top: 1px solid var(--rule);
+      padding: 20px 0 0;
+    }
+    .figures :global(svg) {
+      display: none;
+    }
     dl {
-      gap: 1rem;
-    }
-    dl div + div {
-      padding-left: 1rem;
-    }
-    dt {
-      font-size: 0.8125rem;
+      margin-top: 0;
+      gap: 24px;
     }
   }
 </style>

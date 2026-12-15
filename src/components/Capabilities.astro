@@ -1,0 +1,70 @@
+---
+import { Gauge, Workflow, Blocks, ScanEye } from '@lucide/astro';
+import MetricText from './MetricText.astro';
+const capabilities = [
+  {
+    icon: Gauge,
+    name: 'High-throughput backend engineering',
+    body: 'I build low-latency .NET 8 and .NET 9 APIs and move slow work to background workers with System.Threading.Channels. I tune SQL Server and PostgreSQL, offload reports to read-only replicas and use FusionCache for multi-tier caching with replicated Redis.',
+  },
+  {
+    icon: Workflow,
+    name: 'Distributed systems & resiliency',
+    body: 'I use RabbitMQ and Kafka to scale delivery as traffic grows. Token buckets absorb bursts, leaky buckets pace bulk sends and fixed windows enforce quotas. Polly bulkheads, timeouts, retries with jitter and circuit breakers protect queues during latency-based failover.',
+  },
+  {
+    icon: Blocks,
+    name: 'Legacy modernization & platform architecture',
+    body: 'I moved revenue-critical APIs from VB.NET on .NET Framework 4.7 to modern .NET while preserving client contracts. I separated 560k+ lines of coupled code, packaged shared logic as NuGet SDKs and added automated xUnit checks to the release pipeline.',
+  },
+  {
+    icon: ScanEye,
+    name: 'Observability, abuse prevention & mentorship',
+    body: 'I trace failures with OpenTelemetry, Prometheus, Grafana and the ELK stack. I use Redis Lua to detect abuse and filters to catch phishing attempts. In 50+ mentoring sessions totaling 1,000+ minutes, I’ve helped engineers improve tests and ship changes safely.',
+  },
+];
+---
+
+<section id="capabilities" aria-labelledby="capabilities-heading">
+  <h2 class="mb-6" id="capabilities-heading">
+    Core Capabilities
+  </h2>
+  <div class="grid md:grid-cols-2 gap-4">
+    {capabilities.map(({ icon: Icon, name, body }) => (
+      <article class="entry spotlight">
+        <h3>
+          <span>
+            <Icon size={20} stroke-width={1.7} />
+          </span>
+          {name}
+        </h3>
+        <p>
+          <MetricText text={body} />
+        </p>
+      </article>
+    ))}
+  </div>
+</section>
+<style>
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-wrap: pretty;
+  }
+  h3 span {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--tint);
+    color: var(--accent);
+  }
+  article p {
+    font-size: 0.95rem;
+    text-wrap: pretty;
+  }
+</style>

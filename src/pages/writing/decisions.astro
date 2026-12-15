@@ -1,4 +1,5 @@
 ---
+import MetricText from '../../components/MetricText.astro';
 import { ArrowLeft } from '@lucide/astro';
 import Site from '../../layouts/Site.astro';
 
@@ -101,7 +102,9 @@ const decisions = [
           }).map(([label, body]) => (
             <div class="grid sm:grid-cols-[8rem_1fr] gap-1 py-3">
               <dt class="meta pt-0.5">{label}</dt>
-              <dd class="leading-relaxed text-[var(--body)]">{body}</dd>
+              <dd class="leading-relaxed text-[var(--body)]">
+                <MetricText text={body} />
+              </dd>
             </div>
           ))}
         </dl>

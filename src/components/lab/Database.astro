@@ -90,6 +90,7 @@ import Range from './Range.astro';
   </Fragment>
 </Panel>
 <script>
+  import { onPageLoad } from '../../lib/page';
   import { databaseRate, advance } from '../../lib/simulation';
   import { format, labPanel } from '../../lib/lab';
   function setup() {
@@ -157,7 +158,7 @@ import Range from './Range.astro';
     };
     draw();
   }
-  setup();
+  onPageLoad(setup);
 </script>
 <style>
   .plot {
@@ -213,5 +214,21 @@ import Range from './Range.astro';
   }
   .demand::before {
     border-top: 2px dashed var(--body);
+  }
+
+  @media (hover: hover) {
+    .lab-diagram:hover .point {
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 24%, transparent);
+    }
+    .lab-diagram:hover .curve {
+      stroke-width: 3.5;
+    }
+    .lab-diagram:has(.demand:hover) .threshold {
+      stroke: var(--accent);
+      stroke-width: 2;
+    }
+    .legend:hover {
+      color: var(--accent);
+    }
   }
 </style>
