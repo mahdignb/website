@@ -1,6 +1,6 @@
 ---
 title: Public API Modernization & Performance
-summary: I migrated a public API from VB.NET to ASP.NET Core on .NET 8. It averaged 30M+ requests a day and handled 40M+ on Black Friday.
+summary: I migrated a public API from VB.NET to ASP.NET Core on .NET 8. It averaged 30M+ requests a day and handled 40M+ on peak days.
 tags: [API design, Compatibility, Regression testing]
 order: 2
 ---

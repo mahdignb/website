@@ -2,7 +2,7 @@
 import Site from '../layouts/Site.astro';
 import '../styles/editorial.css';
 const patterns = [
-  ['Traffic Shaping & Load Shedding', 'Combine rate limits with priority queues and shed excess work to protect critical requests during spikes.'],
+  ['Traffic Shaping', 'Combine rate limits with priority queues to protect critical requests during traffic spikes.'],
   ['Bulkhead Isolation', 'Give each dependency its own concurrency budget or worker pool so a slowdown cannot starve healthy routes.'],
   ['Bounded Backpressure', 'Cap in-memory channels and broker prefetch so slow consumers cannot exhaust memory.'],
   ['Timeouts & Retries with Jitter', 'Set an overall deadline and space retries with exponential backoff and random jitter to prevent retry storms.'],
@@ -15,10 +15,10 @@ const patterns = [
 
 const cases = [
   {
-    id:'transmitter', label:'Transmitter', title:'Core Message Transmitter Migration',
-    problem:'Kavenegar’s legacy .NET transmitter handled SMS, OTP, voice/TTS and local messengers. When a provider slowed down, bulk sends could occupy the capacity needed for time-sensitive codes.',
+    id:'messaging', label:'Messaging', title:'Bulk Messaging System',
+    problem:'The legacy .NET service handled both bulk messages and time-sensitive verification codes. When delivery slowed down, bulk traffic could consume the capacity needed for those codes.',
     architecture:[
-      'I migrated the transmitter to .NET 9 and isolated workloads so bulk traffic could not monopolize capacity. Rate limits balance sustained throughput with short bursts of time-sensitive messages.',
+      'I migrated the messaging service to .NET 9 and isolated workloads to reserve capacity for time-sensitive messages. Rate limits balance sustained throughput with short bursts of demand.',
       'I used Polly to bound retries and isolate failures. A route can slow down while still returning successful responses, so I accounted for latency as well as errors when designing failover.',
     ],
     impact:'The new service carries 100% of outbound traffic. A slowdown on one route leaves capacity available for the others.',
@@ -31,7 +31,7 @@ const cases = [
       'I rewrote the API in .NET 8 and moved database writes off the request path with System.Threading.Channels. The response confirms acceptance while delivery continues asynchronously.',
       'I used FusionCache and Redis to reduce repeated reads, separated SQL Server reporting from transactional work, and added rate limits to keep request bursts manageable.',
     ],
-    impact:'Response latency for key customers fell from 8.5s → 25ms (-99.5%). The API serves 30M+ requests per day on average and handled 40M+ on Black Friday.',
+    impact:'Response latency for key customers fell from 8.5s to 25ms (-99.5%). The API averages 30M+ requests per day, with peaks of 40M+.',
     slug:'kavenegar-public-api',
   },
   {

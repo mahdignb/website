@@ -36,7 +36,7 @@ const highlights = [
       <ul>
         <li>Migrated 100% of outbound messaging to a .NET 9 service.</li>
         <li>Combined Polly circuit breakers, workload isolation and rate limiting to keep messages moving during provider slowdowns.</li>
-        <li>Rebuilt the public API in .NET 8. It served 40M+ Black Friday requests, and response times for key customers fell from 8.5s to 25ms.</li>
+        <li>Rebuilt the public API in .NET 8. It handled 40M+ requests on peak days, and response times for key customers fell from 8.5s to 25ms.</li>
         <li>Replaced delivery polling with RabbitMQ workers and added scheduled retries and duplicate prevention to Kafka webhooks.</li>
         <li>Split the monolith into modular services and extracted shared NuGet SDKs.</li>
         <li>Raised automated test coverage from 0% to 60%+ with xUnit in CI/CD and added p95/p99 latency alerts.</li>

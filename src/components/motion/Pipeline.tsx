@@ -6,16 +6,16 @@ import './pipeline.css';
 
 const stages = [
   ['api', 'High-Throughput API', '40M+ Peak'],
-  ['transmitter', 'Resilient Outbound Engine', '100% Outbound Traffic'],
+  ['messaging', 'Bulk Messaging System', '100% Outbound Traffic'],
   ['delivery', 'Async Delivery & Webhooks', 'Event-Driven'],
 ] as const;
 type Slots = Partial<Record<typeof stages[number][0] | 'children' | 'shield' | 'layers' | 'cache' | 'data' | 'broker' | 'stream', ReactNode>>;
 const routes = [
-  ['Rate Limit & Shedding', 'Bulkhead & Backpressure', 'Circuit: CLOSED', 'Primary Route'],
-  ['Rate Limit & Shedding', 'Fault Isolated', 'Circuit: OPEN', 'Auto-Fallback'],
+  ['Rate Limiting', 'Bulkhead & Backpressure', 'Circuit: CLOSED', 'Primary Route'],
+  ['Rate Limiting', 'Fault Isolated', 'Circuit: OPEN', 'Auto-Fallback'],
 ];
 
-function Transmitter() {
+function BulkMessaging() {
   const [mode, setMode] = useState(0);
   return <>
     <div className="controls" role="group" aria-label="Routing mode">
@@ -88,7 +88,7 @@ export default function Pipeline(icons: Slots) {
               <strong>{['Response Latency','Route Resilience','Delivery & Webhooks'][index]}</strong>
               <span>{['Key workloads','Failover Simulation','2 lanes'][index]}</span>
             </div>
-            {index === 0 ? <Api icons={icons}/> : index === 1 ? <Transmitter/> : <Delivery icons={icons}/>}
+            {index === 0 ? <Api icons={icons}/> : index === 1 ? <BulkMessaging/> : <Delivery icons={icons}/>}
           </m.div>
         </AnimatePresence>
         <div className="legend">
