@@ -1,26 +1,29 @@
 ---
-title: Event-Driven Webhook Delivery Infrastructure
-summary: Redesigning webhook delivery at Kavenegar so slow receivers can be handled independently of event producers.
-tags: [Apache Kafka, Distributed systems, Backpressure]
+title: Designing Webhook Delivery for Higher Throughput
+summary: We expected to deliver more webhooks per second as traffic grew. I separated delivery from event production so we could add delivery capacity without changing the services that publish events.
+tags: [Throughput, Partitioning, Retries]
 order: 2
 ---
-## Problem
+## A burst and a busy day are different problems
 
-A webhook crosses a boundary we don’t control. One receiver might respond in milliseconds while another times out. If delivery sits in the producer’s request path, a customer’s slow endpoint can tie up resources needed by unrelated requests.
+At Kavenegar, a customer’s endpoint might respond in milliseconds or take several seconds. If the service that produces an event waits for that response, a slow endpoint ties up resources the service needs for the next event.
 
-## Architecture & approach
+A queue can absorb a short burst. Sustained growth is harder. If events keep arriving faster than workers can deliver them, customers wait longer for every new webhook. We needed a way to increase delivery throughput as traffic grew.
 
-My work on Kavenegar’s redesign centered on separating event production from HTTP delivery with Apache Kafka. Producers publish events to a partitioned topic. A consumer group shares the work of reading those events and delivering webhooks asynchronously.
+## Why we chose Kafka
 
-This moves the scaling question to the delivery side: how much work can the consumers safely have in flight at once?
+Kafka lets multiple workers read different partitions of the same event stream in parallel. That gave us a way to spread delivery work across more workers as demand increased.
 
-## Technical concepts
+I designed the platform so producers publish events to a partitioned topic. A separate group of workers reads those events and makes the HTTP calls. Producers can move on as soon as they publish an event, even if a customer’s endpoint is unavailable.
 
-- **Partitioning:** Kafka preserves order within a partition. Grouping related events together helps with ordering, but a busy key can leave one consumer overloaded while others sit idle.
-- **Consumer groups:** Adding consumers allows more partitions to be processed concurrently. Once each partition has a consumer, extra group members won’t increase parallelism.
-- **Backpressure and failure isolation:** Limiting concurrent HTTP calls protects workers. A global limit alone still lets one unresponsive destination occupy every slot.
-- **Delivery reliability:** A timeout doesn’t tell us whether the receiver processed the event. Retries can produce duplicates, so the receiving system needs a way to recognize repeated deliveries.
+## Where adding workers stops helping
 
-## Impact
+Within a consumer group, only one worker reads a given partition at a time. If one partition receives most of the traffic, adding workers can leave that partition overloaded while the others sit idle.
 
-The design gives delivery its own scaling boundary. A burst can accumulate as consumer lag rather than forcing producers to wait for remote endpoints. The operational question becomes how quickly the workers can drain that lag while keeping healthy destinations moving.
+The distinction matters when a backlog grows. If several partitions are falling behind, more workers may help. If the delay is concentrated at one customer’s endpoint, more concurrent requests can make the slowdown worse.
+
+## What changed for customers
+
+I built scheduling and automatic retries into the delivery service. A temporary outage at a customer’s endpoint can now trigger a later delivery attempt without holding up the service that produced the event.
+
+There’s a trade-off. A receiver can process a webhook and lose the connection before its response reaches us. A retry can deliver the same event twice, so receivers need a way to recognize repeats.

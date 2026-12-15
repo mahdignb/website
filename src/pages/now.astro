@@ -1,23 +1,44 @@
 ---
 import Site from '../layouts/Site.astro';
 ---
-<Site title="Now" description="What Mahdi Ghanbari is studying, reading and working on, from database internals to adaptive reranking.">
+
+<Site
+  title="Now"
+  description="Mahdi Ghanbari’s production responsibilities at Kavenegar, including SMS delivery, webhook reliability, monitoring and incident response."
+>
   <article class="page">
-    <p class="eyebrow"><time datetime="2026-12-14">Updated December 14, 2026</time></p>
-    <h1>What I’m focused on right now</h1>
+    <p class="eyebrow">
+      <time datetime="2026-12-15">Updated December 15, 2026</time>
+    </p>
+    <h1>What I’m working on now</h1>
+    <p class="lead">
+      As a Technical Fellow at Kavenegar, I build and support services on a communications platform that
+      handles over 30 million requests a day.
+    </p>
     <div class="prose dark:prose-invert">
-      <h2>Engineering & systems</h2>
-      <p>I’m studying messaging and database internals to better understand how distributed systems recover under load. One performance question I keep coming back to: when a queue starts growing, how do you tell whether adding consumers will help or overwhelm the database?</p>
-      <h2>Academic research</h2>
-      <p>I’m pursuing an M.Sc. in Artificial Intelligence at Qazvin Islamic Azad University (2024–present). My ongoing thesis focuses on information retrieval and retrieval-augmented generation (RAG). I’m exploring adaptive reranking on public datasets: when is better retrieval quality worth the extra latency?</p>
-      <h2>Currently reading</h2>
-      <ul>
-        <li><em>Latency: Reduce Delay in Software Systems</em> by Pekka Enberg</li>
-        <li><em>Crucial Conversations</em></li>
-        <li>Practical Stoicism and Benjamin Franklin’s principles</li>
-      </ul>
-      <h2>Personal growth</h2>
-      <p>I’m working toward C1 fluency in English and developing my technical leadership skills, especially how I explain trade-offs and handle difficult conversations.</p>
+      <h2>Keeping SMS delivery available</h2>
+      <p>
+        An SMS provider can return successful responses even as customers wait longer for messages. I built{' '}
+        <a href="/work/sms-delivery-sql-performance/">latency-based provider switching</a> so traffic can move
+        to another provider during a slowdown. Retries handle temporary failures, and circuit breakers limit
+        repeated calls during an outage.
+      </p>
+      <h2>Planning for higher webhook volume</h2>
+      <p>
+        A short burst might leave a queue that workers can clear in a minute. If traffic stays high, that same
+        queue can grow all day. I designed the{' '}
+        <a href="/work/kafka-webhook-infrastructure/">webhook delivery service</a> so we can spread requests
+        across more workers as demand grows.
+      </p>
+      <h2>Responding to incidents</h2>
+      <p>
+        I set up dashboards and alerts for p95 and p99 latency, throughput and failures. When response times
+        rise, I compare queue growth, database writes and provider timings to narrow down where the delay
+        starts. I then use request logs to trace individual failures.
+      </p>
+      <p>
+        <a href="/work/#platform">More of my platform engineering work</a>
+      </p>
     </div>
   </article>
 </Site>

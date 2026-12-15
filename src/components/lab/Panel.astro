@@ -1,0 +1,30 @@
+---
+import '../../styles/lab.css';
+import { SlidersHorizontal } from '@lucide/astro';
+interface Props {
+  id: string;
+  title: string;
+  intro: string;
+  example: string;
+}
+const { id, title, intro, example } = Astro.props;
+---
+
+<section class="lab" {id} aria-labelledby={id + '-title'}>
+  <div class="meta flex items-center gap-2">
+    <SlidersHorizontal size={15} />
+    Interactive model · Illustrative data
+  </div>
+  <h2 id={id + '-title'}>{title}</h2>
+  <p>{intro}</p>
+  <div class="lab-controls" hidden>
+    <slot />
+  </div>
+  <noscript>
+    <p>{example}</p>
+  </noscript>
+  <details>
+    <summary>How the model works</summary>
+    <slot name="model" />
+  </details>
+</section>

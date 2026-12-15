@@ -1,27 +1,85 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { ArrowLeft } from '@lucide/astro';
+import Tags from '../../components/Tags.astro';
+import Webhooks from '../../components/lab/Webhooks.astro';
+import Database from '../../components/lab/Database.astro';
+import Providers from '../../components/lab/Providers.astro';
 import Site from '../../layouts/Site.astro';
 export async function getStaticPaths() {
-  const entries = [...await getCollection('work'), ...await getCollection('writing')];
-  return entries.map(entry => ({
-    params: {section:entry.collection, slug:entry.id}, props:{entry},
+  const entries = [...(await getCollection('work')), ...(await getCollection('writing'))];
+  return entries.map((entry) => ({
+    params: { section: entry.collection, slug: entry.id },
+    props: { entry },
   }));
 }
-interface Props { entry: CollectionEntry<'work'> | CollectionEntry<'writing'> }
+interface Props {
+  entry: CollectionEntry<'work'> | CollectionEntry<'writing'>;
+}
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-const {title, summary, tags} = entry.data;
+const { title, summary, tags } = entry.data;
 const writing = entry.collection === 'writing';
+const webhook = entry.id === 'kafka-webhook-infrastructure' && !writing;
+const sms = entry.id === 'sms-delivery-sql-performance' && !writing;
+const database = entry.id === 'performance-engineering-lab' && writing;
+const record = webhook
+  ? 'webhooks'
+  : sms
+    ? 'routing'
+    : !writing && entry.id === 'kavenegar-public-api'
+      ? 'compatibility'
+      : null;
 const date = writing && entry.data.published;
 const minutes = Math.max(1, Math.ceil((entry.body || '').split(/\s+/).length / 220));
 ---
+
 <Site title={title} description={summary}>
   <article class="page">
-    <a class="link" href={`/${entry.collection}/`}><ArrowLeft size={17}/>{writing ? 'Writing & Lab' : 'Selected Work'}</a>
+    <a class="link" href={`/${entry.collection}/`}>
+      <ArrowLeft size={17} />
+      {writing ? 'Writing & Lab' : 'Selected Work'}
+    </a>
     <h1>{title}</h1>
-    <p class="meta">{writing && (date ? <time datetime={date.toISOString()}>{date.toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})}</time> : 'Planned · Outline')}{writing && ` · ${minutes} min read · `}{tags.join(' · ')}</p>
+    {writing && (
+      <p class="meta mb-3">
+        {date ? (
+          <time datetime={date.toISOString()}>
+            {date.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
+          </time>
+        ) : database ? (
+          'Interactive lab'
+        ) : (
+          'Planned · Outline'
+        )}{' '}
+        · {minutes} min read
+      </p>
+    )}
+    <Tags tags={tags} />
     <p class="lead mt-6">{summary}</p>
-    <div class="prose dark:prose-invert"><Content /></div>
+    {webhook && <Webhooks />}
+    {sms && <Providers />}
+    {database && <Database />}
+    <div class="prose dark:prose-invert">
+      <Content />
+      {sms && (
+        <p>
+          <a href="/writing/performance-engineering-lab/#database">Try the database contention simulator</a>{' '}
+          to see why adding workers can slow a queue.
+        </p>
+      )}
+      {record && (
+        <p>
+          <a href={`/writing/decisions/#${record}`}>Read the engineering decision record</a>
+        </p>
+      )}
+      {(webhook || sms || database) && (
+        <p>
+          <a href={`/writing/incidents/#${webhook ? 'skew' : sms ? 'slow-provider' : 'writes'}`}>
+            Walk through a related incident scenario
+          </a>
+        </p>
+      )}
+    </div>
   </article>
 </Site>

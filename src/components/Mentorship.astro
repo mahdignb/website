@@ -1,0 +1,55 @@
+---
+import { ArrowUpRight, MessagesSquare } from '@lucide/astro';
+import { contacts } from '../links';
+---
+
+<section aria-labelledby="mentorship">
+  <h2 id="mentorship" class="flex items-center gap-3">
+    <MessagesSquare size={23} color="var(--signal)" /> Mentorship
+  </h2>
+  <dl class="my-5 flex gap-7">
+    <div>
+      <dt>Mentorship sessions</dt>
+      <dd>50</dd>
+    </div>
+    <div>
+      <dt>Mentorship minutes</dt>
+      <dd>1,000</dd>
+    </div>
+  </dl>
+  <a class="link" href={contacts.LinkedIn}>
+    LinkedIn profile <ArrowUpRight size={16} />
+  </a>
+</section>
+<style>
+  dl div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+  dl div + div {
+    border-left: 1px solid var(--rule);
+    padding-left: 1.75rem;
+  }
+  dt {
+    color: var(--body);
+    font-size: 0.875rem;
+  }
+  dd {
+    font: 600 2rem/1.2 var(--font-mono);
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 430px) {
+    dl {
+      gap: 1rem;
+    }
+    dl div + div {
+      padding-left: 1rem;
+    }
+    dt {
+      font-size: 0.8125rem;
+    }
+  }
+</style>

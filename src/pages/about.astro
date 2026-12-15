@@ -1,48 +1,139 @@
 ---
+import { Layers, HeartPulse, Bot } from '@lucide/astro';
+import Mentorship from '../components/Mentorship.astro';
 import Site from '../layouts/Site.astro';
-const capabilities = [
-  ['Backend engineering','C#, .NET 6/8/10, ASP.NET Core, EF Core, Dapper, REST APIs, async programming and concurrency.'],
-  ['Distributed systems','Apache Kafka, RabbitMQ, Redis and Redis Cluster, event-driven architecture, backpressure, rate limiting and fault tolerance.'],
-  ['Databases','Microsoft SQL Server, T-SQL, query and index optimization, bulk processing, Always On Availability Groups, storage and locking internals.'],
-  ['Observability & reliability','OpenTelemetry, Prometheus, Grafana, Elasticsearch, Kibana, Serilog, Polly and distributed tracing.'],
-  ['Architecture & practices','Clean Architecture, CQRS, MediatR, Docker, GitLab CI/CD, NGINX, xUnit and benchmarking.'],
-  ['AI & information retrieval (emerging)','Python, RAG, document retrieval, reranking and system evaluation.'],
-];
 ---
-<Site title="About" description="Mahdi Ghanbari’s background, engineering principles and experience building high-throughput backend systems with C# and .NET.">
+
+<Site
+  title="About"
+  description="Mahdi Ghanbari’s work in communications infrastructure, healthcare software and robotics, from robotic soccer to his role as Technical Fellow at Kavenegar."
+>
   <article class="page">
     <p class="eyebrow">About me</p>
-    <h1>Mahdi Ghanbari <span lang="fa" dir="rtl" class="text-2xl">مهدی قنبری</span></h1>
-    <p class="lead">I’m a Senior Backend Engineer with 6+ years in software engineering. I specialize in C# and .NET, high-throughput systems and distributed architectures.</p>
+    <h1>
+      Mahdi Ghanbari{' '}
+      <span lang="fa" dir="rtl" class="inline-block text-2xl font-medium tracking-normal text-[var(--muted)]">
+        مهدی قنبری
+      </span>
+    </h1>
+    <p class="lead mb-5">
+      I’m a Senior Backend Engineer based in Tehran, Iran. I’ve worked in software for 6+ years, from writing
+      C# for soccer robots to running messaging services in production.
+    </p>
+    <section class="mt-16">
+      <h2 class="mb-6" id="experience">
+        Experience
+      </h2>
+      <div class="space-y-4">
+        <div class="entry">
+          <div class="flex items-center gap-2.5">
+            <Layers class="shrink-0 text-[var(--accent)]" size={20} />
+            <h3>Kavenegar</h3>
+          </div>
+          <div class="meta mt-2 flex flex-wrap items-baseline gap-x-2 max-sm:flex-col">
+            <span>
+              Technical Fellow<span class="max-sm:hidden"> ·</span>
+            </span>
+            <span>Sep 2025 – Present</span>
+          </div>
+          <p>
+            I joined Kavenegar as a Software Engineer in November 2023, advanced to Senior Software Engineer
+            and became a Technical Fellow in September 2025. I own backend services from implementation
+            through deployment and production support.
+          </p>
+          <p>
+            For key customers, I reduced response times from{' '}
+            <strong class="font-mono tabular-nums">8.5 s</strong> to{' '}
+            <strong class="font-mono tabular-nums">25 ms</strong> through asynchronous processing and backend
+            optimization. Generating the ID in the application let me return a response without waiting for
+            the database insert. <a href="/#response-time">See the request path.</a>
+          </p>
+          <p>
+            We expected webhook volume to grow, so I designed delivery workers that could scale independently
+            of the services publishing events. For bulk SMS, I improved throughput and built automatic
+            failover to keep messages moving during provider outages.{' '}
+            <a href="/work/">Read the case studies.</a>
+          </p>
+          <div class="metrics meta flex flex-wrap gap-2">
+            <span>30M+ daily requests</span>
+            <span>60%+ unit test coverage</span>
+          </div>
+        </div>
+        <div class="entry">
+          <div class="flex items-center gap-2.5">
+            <HeartPulse class="shrink-0 text-[var(--accent)]" size={20} />
+            <h3>RSYNTECH</h3>
+          </div>
+          <div class="meta mt-2 flex flex-wrap items-baseline gap-x-2 max-sm:flex-col">
+            <span>
+              Backend Developer<span class="max-sm:hidden"> ·</span>
+            </span>
+            <span>Jul 2021 – Nov 2023</span>
+          </div>
+          <p>
+            Healthcare applications shared business rules that were repeated across several workflows. I moved
+            those rules into shared services so a change could be made in one place. I worked with the
+            front-end team to document API behavior and wrote tests to protect existing workflows.
+          </p>
+          <p>
+            I designed database schemas, applied migrations and tuned queries to reduce unnecessary database
+            calls. I automated recurring jobs, backups and deployments so the team had fewer manual steps to
+            repeat.
+          </p>
+          <p>
+            I onboarded new engineers and mentored junior developers through code reviews, pairing feedback on
+            implementation with the reasoning behind each change.
+          </p>
+        </div>
+        <div class="entry">
+          <div class="flex items-center gap-2.5">
+            <Bot class="shrink-0 text-[var(--accent)]" size={20} />
+            <h3>MRL SSL (Mechatronics Research Lab)</h3>
+          </div>
+          <div class="meta mt-2 flex flex-wrap items-baseline gap-x-2 max-sm:flex-col">
+            <span>
+              C# Developer<span class="max-sm:hidden"> ·</span>
+            </span>
+            <span>Oct 2019 – Mar 2020</span>
+          </div>
+          <p>I contributed C# and .NET components to the lab’s robotic soccer software.</p>
+        </div>
+      </div>
+    </section>
+    <div class="mt-16 border-t border-[var(--rule)] pt-8">
+      <Mentorship />
+    </div>
     <div class="prose dark:prose-invert">
-      <p>My path has taken me from robotic soccer to healthcare software and communications infrastructure. I’m working toward a Staff or Principal engineering role where I can help teams make technical decisions across system boundaries.</p>
-      <h2>Experience</h2>
-      <h3>Kavenegar</h3>
-      <p class="meta">Senior Backend Engineer · Nov 2023 – Present</p>
-      <p>I work on the public API, event-driven webhook infrastructure and SMS delivery pipelines for a platform handling over 30 million requests a day. <a href="/work/">Read the case studies.</a></p>
-      <h3>RSYNTECH</h3>
-      <p class="meta">Backend Developer · Jul 2021 – Nov 2023</p>
-      <p>I developed healthcare backend systems with .NET Core and EF Core, optimized SQL queries and worked on background processing with Hangfire.</p>
-      <h3>MRL SSL (Mechatronics Research Lab)</h3>
-      <p class="meta">C# Developer / Intern · Oct 2019 – Mar 2020</p>
-      <p>I worked on the base software for robotic soccer in C#.</p>
       <h2>Education</h2>
-      <p><strong>M.Sc. in Artificial Intelligence</strong><br/>Qazvin Islamic Azad University · 2024 – Present</p>
-      <p><strong>B.Sc. in Computer Engineering</strong><br/>Qazvin Islamic Azad University · 2019 – 2023</p>
-      <h2>Capabilities</h2>
-      <dl>{capabilities.map(([area,detail])=><><dt>{area}</dt><dd>{detail}</dd></>)}</dl>
+      <p>
+        <strong>M.Sc. in Artificial Intelligence</strong>
+        <br />
+        Qazvin Islamic Azad University · <span class="meta">Sep 2024 – Present</span>
+      </p>
+      <p>
+        <strong>B.Sc. in Computer Engineering</strong>
+        <br />
+        Qazvin Islamic Azad University · <span class="meta">2019 – 2023</span>
+      </p>
       <h2 id="principles">Engineering philosophy</h2>
       <ul>
-        <li>Understand before abstracting.</li>
-        <li>Measure before optimizing.</li>
-        <li>Reliability is part of the design.</li>
-        <li>Ownership goes beyond implementation.</li>
-        <li>Simplicity is earned.</li>
-        <li>Curiosity is a competitive advantage.</li>
-        <li>Growth over ego.</li>
+        <li>
+          Plan for sustained demand. A queue can absorb a spike, but how quickly can workers clear the
+          backlog?
+        </li>
+        <li>
+          Measure what customers experience. An average can hide requests that take seconds longer than the
+          rest.
+        </li>
+        <li>Plan for a timeout before deciding when to retry a message.</li>
+        <li>
+          Stay involved after deployment. Use alerts, logs and traces to see how the system behaves under real
+          traffic.
+        </li>
+        <li>
+          Use code reviews to explain the trade-offs behind a decision and help the next person maintain it.
+        </li>
       </ul>
-      <h2>Outside engineering</h2>
-      <p>I read about philosophy, especially Stoicism, and how people make decisions under pressure. I also make time for fitness and enjoy story-driven games like <em>The Last of Us Part II</em>.</p>
     </div>
   </article>
 </Site>

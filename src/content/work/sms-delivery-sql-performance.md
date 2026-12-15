@@ -1,26 +1,27 @@
 ---
-title: High-Throughput SMS Delivery & SQL Server Optimization
-summary: Connecting queue growth to database write performance across push-based and pull-based SMS pipelines.
-tags: [RabbitMQ, SQL Server, OpenTelemetry]
+title: Keeping Bulk SMS Moving During Provider Slowdowns
+summary: A growing backlog can mean slow database writes or a slow SMS provider. I used delivery timings to distinguish the two and built automatic failover for provider slowdowns.
+tags: [Bulk processing, Backpressure, Failover]
 order: 3
 ---
-## Problem
+## Where are messages waiting?
 
-When an SMS backlog grows, adding workers can make things worse. If SQL Server is already struggling to accept writes, more concurrent inserts can increase contention and reduce the rate at which messages leave the queue.
+At Kavenegar, we needed to process more bulk messages while keeping delivery reliable when a provider slowed down. Adding workers could help us drain a queue, but it could also put more pressure on a database already struggling to keep up.
 
-## Architecture & approach
+I compared queue growth with database insertion rates and provider response times. If insert rates level off as the queue grows, I check for database contention. If writes keep up and provider response times climb, I look at the delivery route.
 
-My work at Kavenegar spans push-based and pull-based delivery, including moving processing workloads from Hangfire toward RabbitMQ queues. I correlated API latency, database insertion rates and backlog growth to see which part of the pipeline was falling behind.
+## Increasing bulk throughput
 
-For observability I worked with OpenTelemetry, Prometheus and Grafana for telemetry and dashboards, alongside Serilog, Elasticsearch and Kibana for structured logs and investigation.
+To spread bulk deliveries across workers, I moved the service from Hangfire to RabbitMQ. That improved throughput. I also reviewed query plans, tuned indexes and worked on bulk inserts to help SQL Server handle the write load.
 
-## Technical concepts
+Repeated reads competed for the same database resources. Caching frequently requested data in Redis reduced the number of trips to the database.
 
-- **Read paths:** I examined execution plans, checked whether predicates were SARGable and tuned composite and filtered indexes. A useful read index also adds work to the insert path.
-- **Write paths:** I worked with partitioning and bulk inserts. Larger batches can amortize overhead, but transactions held open longer can also increase blocking.
-- **Contention:** SQL Server wait statistics help distinguish transactions waiting for locks from workers waiting for latches on busy pages. Those are different bottlenecks and call for different changes.
-- **Availability:** With Always On Availability Groups, replica synchronization is another part of the write path to consider when investigating commit latency.
+## When a provider still responds but takes too long
 
-## Impact
+An SMS provider can keep returning successful responses while customers wait longer for their messages. I used response time as a signal to switch traffic to a fallback provider automatically. This improved response times for key customers during slowdowns and helped keep messages moving through outages.
 
-Looking at the three signals together helped guide backlog management. If the queue is growing while insertion rates plateau, the next step is to investigate database waits before increasing worker concurrency. If inserts have headroom, the delivery side is a better place to start.
+Retries help with short interruptions. During a longer outage, repeated calls can tie up workers. I used circuit breakers to limit those calls and isolated each provider’s resources so one failure wouldn’t exhaust capacity for other routes.
+
+## Detecting the next slowdown
+
+I built dashboards and alerts for **p95 and p99 latency**, throughput and failures. Watching the slowest requests alongside the delivery rate helped us spot incidents sooner and identify which part of the system was falling behind.

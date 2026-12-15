@@ -1,0 +1,115 @@
+---
+import { ArrowLeft } from '@lucide/astro';
+import Site from '../../layouts/Site.astro';
+const examples = [
+  {
+    id: 'slow-provider',
+    title: 'Successful requests, delayed messages',
+    symptom:
+      'Support hears that messages are arriving late. The error rate is flat and the API is still accepting traffic.',
+    clue: 'Compare response times by provider. One route’s p99 has climbed while the others are steady. Database writes and the time spent waiting in the queue look normal.',
+    cause:
+      'One provider still accepts requests, but its slowest responses hold delivery slots for much longer. A health check that looks only at errors misses the delay.',
+    action:
+      'Route new messages to a healthy provider with spare capacity. Limit calls to the slow route and use recovery probes before restoring traffic. Verify acceptance before retrying ambiguous requests.',
+    verify:
+      'Check end-to-end delay and duplicate deliveries alongside the fallback provider’s response time. A healthy API alone cannot confirm recovery.',
+    link: '/work/sms-delivery-sql-performance/#providers',
+    label: 'Reproduce the slowdown',
+  },
+  {
+    id: 'skew',
+    title: 'More consumers, the same backlog',
+    symptom:
+      'Webhook traffic surges. The team adds consumers, but the backlog keeps growing and some workers remain idle.',
+    clue: 'Look at lag by partition and the number of active consumers. In this example, four partitions already have four readers. Eight extra consumers have no assignments.',
+    cause:
+      'Within a consumer group, each partition has a single reader. Extra workers cannot divide the work on an already assigned partition.',
+    action:
+      'Check whether the lag is spread across partitions or concentrated on one key. For evenly distributed demand, plan more partitions and rebalance carefully. Review ordering guarantees before changing how events map to partitions.',
+    verify:
+      'Confirm that more consumers have assignments, the delivery rate exceeds arrivals, and the oldest waiting event gets younger. Monitor downstream errors as throughput increases.',
+    link: '/work/kafka-webhook-infrastructure/#webhooks',
+    label: 'Try the partition limit',
+  },
+  {
+    id: 'writes',
+    title: 'A queue grows faster after scaling up',
+    symptom:
+      'A delivery queue is falling behind. More workers join, yet the database completes fewer writes each second.',
+    clue: 'Compare write time, completed writes and database waits before and after the increase. In this example, average write time rises sharply while provider response times stay flat.',
+    cause:
+      'Workers are competing for the same database resources. More simultaneous writes increase time spent waiting, which reduces total throughput.',
+    action:
+      'Return to the last stable worker count and let the database recover. Then test batch sizes and index changes under a representative workload before raising concurrency again.',
+    verify:
+      'Watch the queue drain while checking concurrent read times. A faster write path that stalls customer reads introduces a different problem.',
+    link: '/writing/performance-engineering-lab/#database',
+    label: 'Explore database contention',
+  },
+];
+---
+
+<Site
+  title="Incident walkthroughs"
+  description="A production response-time improvement and three illustrative incident exercises on delivery delays, partition limits and database contention."
+>
+  <article class="page">
+    <a class="link" href="/writing/">
+      <ArrowLeft size={16} /> Writing & Lab
+    </a>
+    <h1>Incident walkthroughs</h1>
+    <p class="lead">
+      One production performance problem I worked on, followed by three practice scenarios. Each starts with
+      what a customer or operator can observe.
+    </p>
+    <section class="mt-12" id="response">
+      <p class="eyebrow mb-3">Production story · Kavenegar</p>
+      <h2>Why customers waited for a database write</h2>
+      <div class="prose dark:prose-invert mt-5">
+        <p>
+          Key customers waited <strong class="font-mono">8.5 s</strong> for a response. The application had to
+          wait for a database insert before it could return an ID.
+        </p>
+        <p>
+          The customer needed an ID to track the request. I changed the application to generate that ID itself
+          and moved the database insert and remaining processing off the synchronous request path.
+        </p>
+        <p>
+          With asynchronous processing and backend optimization, the response time for those customers fell to{' '}
+          <strong class="font-mono">25 ms</strong>. That measures how long the customer waited for a reply.
+          The database write could finish later.
+        </p>
+        <p>
+          <a href="/#response-time">Replay the first 25 milliseconds</a>
+        </p>
+      </div>
+    </section>
+    <h2 class="mt-16 mb-5">Practice scenarios</h2>
+    <p class="text-[var(--body)] leading-relaxed">
+      These examples use fictional incidents. Read the symptom, decide what you’d check first, then reveal the
+      investigation and recovery steps.
+    </p>
+    {examples.map((item, i) => (
+      <section class="entry mt-6" id={item.id}>
+        <div class="meta mb-3">Scenario 0{i + 1} · Illustrative</div>
+        <h3>{item.title}</h3>
+        <p>{item.symptom}</p>
+        {Object.entries({
+          'What would you check first?': item.clue,
+          'What caused it?': item.cause,
+          'How would you respond?': item.action,
+          'How would you verify recovery?': item.verify,
+        }).map(([title, detail]) => (
+          <details class="border-t border-[var(--rule)] py-3">
+            <summary class="cursor-pointer font-medium hover:text-[var(--accent)]">{title}</summary>
+            <p>{detail}</p>
+          </details>
+        ))}
+        <a class="link mt-4" href={item.link}>
+          {item.label} →
+        </a>
+      </section>
+    ))}
+  </article>
+</Site>

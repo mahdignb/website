@@ -1,0 +1,331 @@
+---
+import { Route } from '@lucide/astro';
+import Panel from './Panel.astro';
+---
+
+<Panel
+  id="providers"
+  title="When should traffic switch providers?"
+  intro="Slow down the primary provider or take it offline. Follow the active route, then restore service to see how a health check brings it back."
+  example="With A at 120 ms and B at 180 ms, traffic goes to A. If A takes 1,200 ms, B handles delivery until A passes a recovery probe."
+>
+  <div class="lab-actions">
+    <button type="button" data-spike>
+      Latency spike
+    </button>
+    <button type="button" data-outage>
+      Outage
+    </button>
+    <button type="button" data-restore>
+      Restore A
+    </button>
+    <button type="button" data-reset>
+      Reset
+    </button>
+  </div>
+  <div class="lab-diagram">
+    <div class="router">
+      <Route size={23} />
+      <b>Router</b>
+    </div>
+    <svg class="paths" viewBox="0 0 120 240" preserveAspectRatio="none" aria-hidden="true">
+      {[
+        'M0 120H36Q56 120 56 100V60Q56 40 76 40H120',
+        'M0 120H120',
+        'M0 120H36Q56 120 56 140V180Q56 200 76 200H120',
+      ].map((d) => (
+        <path d={d} pathLength="100" fill="none" vector-effect="non-scaling-stroke" />
+      ))}
+    </svg>
+    <div class="destinations">
+      {['A', 'B', 'C'].map((name, i) => (
+        <div class="provider">
+          <div>
+            <b>Provider {name}</b>
+            <span class="state"></span>
+          </div>
+          <select aria-label={'Provider ' + name + ' condition'}>
+            <option value="ok">{[120, 180, 240][i]} ms</option>
+            <option value="slow">1,200 ms</option>
+            <option value="down">Offline</option>
+          </select>
+        </div>
+      ))}
+    </div>
+  </div>
+  <dl class="lab-metrics">
+    <div>
+      <dt>Active route</dt>
+      <dd data-route></dd>
+    </div>
+    <div>
+      <dt>Response time</dt>
+      <dd data-delay></dd>
+    </div>
+    <div>
+      <dt>Open circuits</dt>
+      <dd data-open></dd>
+    </div>
+  </dl>
+  <div class="lab-actions">
+    <button class="primary-action" type="button" data-send>
+      Send test SMS
+    </button>
+    <button type="button" data-retry>
+      Simulate failed attempt
+    </button>
+  </div>
+  <p class="insight" role="status"></p>
+  <ol aria-label="Recent routing events"></ol>
+  <Fragment slot="model">
+    <p>
+      This local simulation sends no actual messages. The router chooses the fastest eligible route. A failed
+      health check or latency above 600 ms opens that provider’s circuit. Other providers keep their own
+      capacity.
+    </p>
+    <p>
+      After restoration, the circuit waits five seconds, then enters a half-open state for a one-second test.
+      A successful probe closes it. A known rejection gets one retry on another route. An ambiguous timeout
+      requires checking whether the message was accepted before retrying.
+    </p>
+  </Fragment>
+</Panel>
+<script>
+  import { labPanel } from '../../lib/lab';
+  function setup() {
+    const panel = labPanel('providers');
+    if (!panel) return;
+    const { root, get } = panel;
+    const paths = root.querySelectorAll('.paths path');
+    const providers = Array.from(root.querySelectorAll<HTMLElement>('.provider'), (row, i) => ({
+      row,
+      name: ['A', 'B', 'C'][i],
+      delay: [120, 180, 240][i],
+      select: row.querySelector('select')!,
+      state: row.querySelector('.state')!,
+      recovery: 0,
+    }));
+    const history = get('ol');
+    let timer: number | undefined;
+    let active = -1;
+    function log(message: string) {
+      get('.insight').textContent = message;
+      const item = document.createElement('li');
+      item.textContent = message;
+      history.prepend(item);
+      if (history.children.length > 4) history.lastChild?.remove();
+    }
+    function draw() {
+      const now = performance.now();
+      active = providers.findIndex((p) => p.select.value === 'ok' && !p.recovery);
+      let open = 0;
+      providers.forEach((p, i) => {
+        const selected = i === active;
+        const remaining = Math.ceil((p.recovery - now) / 1000);
+        const offline = p.select.value !== 'ok';
+        if (offline || remaining > 1) open++;
+        p.row.classList.toggle('selected', selected);
+        paths[i].classList.toggle('selected', selected);
+        p.state.textContent = offline
+          ? 'Open'
+          : remaining > 1
+            ? 'Open · ' + (remaining - 1) + ' s'
+            : remaining > 0
+              ? 'Half-open · probe'
+              : selected
+                ? 'Closed · active'
+                : 'Closed · ready';
+      });
+      const current = providers[active];
+      get('[data-route]').textContent = current ? 'Provider ' + current.name : 'None';
+      get('[data-delay]').textContent = current ? current.delay + ' ms' : '—';
+      get('[data-open]').textContent = String(open);
+    }
+    function describe() {
+      return active < 0
+        ? 'All routes are unavailable. Hold new messages for retry.'
+        : 'Traffic goes to ' + providers[active].name + '.';
+    }
+    function poll() {
+      const now = performance.now();
+      const restored = providers.filter((p) => p.recovery && p.recovery <= now);
+      restored.forEach((p) => (p.recovery = 0));
+      draw();
+      if (restored.length)
+        log(restored.map((p) => p.name).join(', ') + ' passed the health check. ' + describe());
+      if (!providers.some((p) => p.recovery)) {
+        clearInterval(timer);
+        timer = undefined;
+      }
+    }
+    function change(i: number, value: string) {
+      const p = providers[i];
+      p.select.value = value;
+      if (value === 'ok') {
+        if (!p.recovery) p.recovery = performance.now() + 6000;
+        if (timer === undefined) timer = window.setInterval(poll, 100);
+      } else p.recovery = 0;
+      draw();
+      log(
+        p.name +
+          (value === 'ok'
+            ? ' is back. Waiting for the recovery probe. '
+            : value === 'down'
+              ? ' is offline. Circuit opened. '
+              : ' crossed the 600 ms limit. Circuit opened. ') +
+          describe(),
+      );
+    }
+    function reset() {
+      clearInterval(timer);
+      timer = undefined;
+      providers.forEach((p) => {
+        p.select.value = 'ok';
+        p.recovery = 0;
+      });
+      history.replaceChildren();
+      draw();
+      log('A is the fastest healthy route. B and C are available as fallbacks.');
+    }
+    providers.forEach((p, i) => (p.select.onchange = () => change(i, p.select.value)));
+    get('[data-reset]').onclick = reset;
+    get('[data-spike]').onclick = () => change(0, 'slow');
+    get('[data-outage]').onclick = () => change(0, 'down');
+    get('[data-restore]').onclick = () => {
+      if (providers[0].select.value === 'ok')
+        log(providers[0].recovery ? 'A is waiting for its recovery check.' : 'A is already healthy.');
+      else change(0, 'ok');
+    };
+    get('[data-send]').onclick = () =>
+      log(
+        active < 0
+          ? describe()
+          : 'Test SMS accepted by ' + providers[active].name + ' in ' + providers[active].delay + ' ms.',
+      );
+    get('[data-retry]').onclick = () => {
+      if (active < 0) {
+        log(describe());
+        return;
+      }
+      const original = providers[active].name;
+      change(active, 'down');
+      log(
+        original +
+          ' rejected the test SMS before acceptance. ' +
+          (active < 0
+            ? 'No fallback available. Hold for retry.'
+            : 'Retry accepted by ' + providers[active].name + '.'),
+      );
+    };
+    reset();
+  }
+  setup();
+</script>
+<style>
+  .lab-diagram {
+    display: grid;
+    grid-template-columns: 18% 24% 58%;
+    align-items: center;
+  }
+  .router,
+  .provider {
+    border-radius: 9px;
+    border: 1px solid var(--rule);
+    background: var(--card);
+    font-size: 0.875rem;
+  }
+  .router {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 13px 0;
+  }
+  .paths {
+    width: 100%;
+    height: 240px;
+    overflow: visible;
+  }
+  .paths path {
+    stroke: var(--muted);
+    stroke-width: 1;
+    opacity: 0.5;
+  }
+  .paths path.selected {
+    stroke: var(--signal);
+    stroke-width: 2.5;
+    opacity: 1;
+    stroke-dasharray: 6 3;
+  }
+  .provider {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    gap: 5px;
+    height: 68px;
+  }
+  .provider.selected {
+    border-color: var(--signal);
+    background: var(--tint);
+  }
+  .provider.selected .state {
+    color: var(--accent);
+  }
+  .state {
+    display: block;
+    font: 12px/1.5 var(--font-mono);
+    color: var(--muted);
+  }
+  .destinations {
+    display: grid;
+    gap: 12px;
+  }
+  .provider select {
+    padding: 5px;
+    max-width: 100%;
+    font-family: var(--font-mono);
+  }
+  ol {
+    font: 12px/1.6 var(--font-mono);
+    color: var(--muted);
+  }
+  ol :global(li:first-child) {
+    display: none;
+  }
+  ol :global(li) {
+    border-bottom: 1px solid var(--rule);
+    padding: 8px 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .paths path.selected {
+      animation: flow 1.6s linear 2;
+    }
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -36;
+    }
+  }
+  @media (max-width: 640px) {
+    .lab-diagram {
+      grid-template-columns: 24% 17% 59%;
+    }
+    .provider {
+      flex-direction: column;
+      height: 94px;
+      justify-content: center;
+      align-items: stretch;
+      padding: 6px 9px;
+    }
+    .provider,
+    .router {
+      font-size: 12px;
+    }
+    .paths {
+      height: 318px;
+    }
+    .state {
+      font-size: 11px;
+    }
+  }
+</style>
