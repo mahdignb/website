@@ -1,26 +1,94 @@
 ---
 import { getCollection } from 'astro:content';
-import { ArrowUpRight } from '@lucide/astro';
+import { ArrowUpRight, Timer, Network, Route, Database, BookOpen, Activity } from '@lucide/astro';
+import Tags from '../../components/Tags.astro';
 import Site from '../../layouts/Site.astro';
-const notes = (await getCollection('writing')).sort((a,b)=>(b.data.published?.getTime() ?? 0)-(a.data.published?.getTime() ?? 0));
+const labs = [
+  {
+    icon: Network,
+    title: 'Webhook throughput',
+    href: '/work/kafka-webhook-infrastructure/#webhooks',
+    detail: 'Increase traffic, add consumers and find the partition limit.',
+  },
+  {
+    icon: Route,
+    title: 'SMS provider failover',
+    href: '/work/sms-delivery-sql-performance/#providers',
+    detail: 'Take a provider offline and watch the router recover.',
+  },
+  {
+    icon: Database,
+    title: 'Database contention',
+    href: '/writing/performance-engineering-lab/#database',
+    detail: 'Find the point where more workers slow the queue.',
+  },
+  {
+    icon: Timer,
+    title: 'Asynchronous responses',
+    href: '/#response-time',
+    detail: 'Replay the first 25 milliseconds at 100× slower speed.',
+  },
+];
+const notes = (await getCollection('writing')).sort(
+  (a, b) => (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0),
+);
 ---
-<Site title="Writing & Lab" description="Technical notes and planned experiments on .NET performance, distributed reliability, message brokers and retrieval.">
+
+<Site
+  title="Writing & Lab"
+  description="Interactive simulations, engineering decisions and incident walkthroughs on message delivery, throughput, latency and database contention."
+>
   <div class="page">
-    <p class="eyebrow">Technical notes & experiments</p>
+    <p class="eyebrow">Experiments in backend engineering</p>
     <h1>Writing & Lab</h1>
-    {notes.map(({data,id}) =>
-      <a class="entry" href={`/writing/${id}/`}>
-        <div>
-          <div class="meta">{data.published?.toISOString().slice(0,10) ?? 'Planned · Outline'}</div>
-          <h2 class="mt-2">{data.title}</h2><p>{data.summary}</p>
-          <div class="meta">{data.tags.join(' · ')}</div>
-        </div><ArrowUpRight size={22}/>
+    <h2 class="mb-5" id="simulators">
+      Interactive simulations
+    </h2>
+    <div class="grid sm:grid-cols-2 gap-4">
+      {labs.map(({ icon: Icon, title, href, detail }) => (
+        <a class="entry" href={href}>
+          <div class="flex justify-between mb-4">
+            <Icon size={22} color="var(--accent)" />
+            <ArrowUpRight size={19} class="arrow" />
+          </div>
+          <h3>{title}</h3>
+          <p>{detail}</p>
+        </a>
+      ))}
+    </div>
+    <h2 class="mt-16 mb-5">Engineering notes</h2>
+    <div class="space-y-4">
+      <a class="entry" href="/writing/decisions/">
+        <h3 class="flex gap-3 items-center">
+          <BookOpen size={20} color="var(--accent)" class="shrink-0" />
+          Engineering decision records
+        </h3>
+        <p>Four choices at Kavenegar, the constraints behind them and the trade-offs they introduced.</p>
       </a>
-    )}
-    <h2 class="mt-12">Planned learning initiatives</h2>
-    <div class="prose dark:prose-invert mt-5">
-      <p><strong>Personal RAG Knowledge Engine.</strong> I plan to explore how retrieval and reranking affect answers drawn from my own notes.</p>
-      <p><strong>A message broker in C#.</strong> I want to build a simplified broker from scratch to understand how persistence, acknowledgments and redelivery interact.</p>
+      <a class="entry" href="/writing/incidents/">
+        <h3 class="flex gap-3 items-center">
+          <Activity size={20} color="var(--accent)" class="shrink-0" />
+          Incident walkthroughs
+        </h3>
+        <p>
+          One production story and three practice scenarios. Follow the evidence from the first symptom to
+          recovery.
+        </p>
+      </a>
+      {notes.map(({ data, id }) => (
+        <a class="entry" href={`/writing/${id}/`}>
+          <div class="flex items-center justify-between gap-3">
+            <div class="meta">
+              {data.published?.toISOString().slice(0, 10) ??
+                (id === 'performance-engineering-lab' ? 'Interactive lab' : 'Planned · Outline')}
+            </div>
+            <ArrowUpRight class="arrow" size={20} />
+          </div>
+          <h3 class="mt-2">{data.title}</h3>
+          <p>{data.summary}</p>
+          <Tags tags={data.tags} />
+        </a>
+      ))}
     </div>
   </div>
 </Site>

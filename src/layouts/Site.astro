@@ -3,9 +3,13 @@ import '../styles/global.css';
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { Sun, Moon, ArrowUpRight } from '@lucide/astro';
 import { contacts } from '../links';
-interface Props { title: string; description: string }
+interface Props {
+  title: string;
+  description: string;
+}
 const { title, description } = Astro.props;
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -19,7 +23,9 @@ const { title, description } = Astro.props;
     <script is:inline>
       const system = matchMedia('(prefers-color-scheme: dark)');
       let choice;
-      try { choice = localStorage.getItem('theme'); } catch {}
+      try {
+        choice = localStorage.getItem('theme');
+      } catch {}
       function syncTheme() {
         document.documentElement.dataset.theme = choice || (system.matches ? 'dark' : 'light');
       }
@@ -27,28 +33,53 @@ const { title, description } = Astro.props;
       system.addEventListener('change', syncTheme);
     </script>
   </head>
-  <body>
-    <header class="frame flex items-center">
-      <a href="/" class="brand flex items-center gap-2.5"><img src="/mark.svg" alt="" width="28" height="28" />Mahdi Ghanbari</a>
-      <nav class="flex items-center">
-        {['Work','Writing','Now','About'].map(label => {
-          const href = `/${label.toLowerCase()}/`;
-          return <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a>;
-        })}
-      </nav>
-      <button id="theme" aria-label="Toggle color theme"><Moon size={20}/><Sun size={21}/></button>
+  <body class="flex min-h-screen flex-col">
+    <header class="sticky top-0 z-10 backdrop-blur-md">
+      <div class="frame flex items-center">
+        <a href="/" class="brand flex items-center gap-2.5">
+          <svg viewBox="0 0 32 32" width="30" height="30" fill="currentColor" aria-hidden="true">
+            <path d="M0 9 16 1l16 8-16 8zM0 23l4-2 12 6 12-6 4 2-16 8z" />
+            <path fill="var(--signal)" d="M0 16l4-2 12 6 12-6 4 2-16 8z" />
+          </svg>
+          Mahdi Ghanbari
+        </a>
+        <nav aria-label="Main" class="flex items-center">
+          {['Work', 'Writing', 'Now', 'About'].map((label) => {
+            const href = `/${label.toLowerCase()}/`;
+            return (
+              <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>
+                {label === 'Writing' ? 'Writing & Lab' : label}
+              </a>
+            );
+          })}
+        </nav>
+        <button type="button" id="theme" aria-label="Toggle color theme">
+          <Moon size={18} />
+          <Sun size={18} />
+        </button>
+      </div>
       <script is:inline>
         document.getElementById('theme').onclick = () => {
           choice = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
           syncTheme();
-          try { localStorage.setItem('theme', choice); } catch {}
+          try {
+            localStorage.setItem('theme', choice);
+          } catch {}
         };
       </script>
     </header>
-    <main class="frame"><slot /></main>
+    <main class="frame grow">
+      <slot />
+    </main>
     <footer class="frame flex flex-wrap items-center justify-between gap-5">
-      <div class="flex gap-6">{Object.entries(contacts).map(([name,url]) =>
-        <a href={url}>{name}<ArrowUpRight size={14}/></a>)}</div>
+      <div class="flex gap-6">
+        {Object.entries(contacts).map(([name, url]) => (
+          <a href={url}>
+            {name}
+            <ArrowUpRight size={14} />
+          </a>
+        ))}
+      </div>
       <span>Static HTML with Astro · Zero trackers</span>
     </footer>
   </body>

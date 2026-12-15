@@ -1,0 +1,114 @@
+---
+import { ArrowLeft } from '@lucide/astro';
+import Site from '../../layouts/Site.astro';
+
+const decisions = [
+  {
+    id: 'response',
+    title: 'Generate the ID before the database write',
+    constraint:
+      'Key customers waited 8.5 seconds for a response. Returning an ID depended on a database insert completing in the request path.',
+    alternative: 'Tuning the insert alone would still leave the caller waiting on the database.',
+    choice:
+      'I generated the ID in the application and moved the insert out of the synchronous path. The application could return an ID while the write proceeded in the background.',
+    cost: 'Receiving an ID and confirming that a write succeeded are different guarantees. A write that fails later needs a way to be detected and handled.',
+    outcome:
+      'With asynchronous processing and backend optimization, response time for key customers fell to 25 ms. That figure measures the wait for the response.',
+    link: '/#response-time',
+    action: 'Replay the request path',
+  },
+  {
+    id: 'webhooks',
+    title: 'Scale webhook delivery independently',
+    constraint:
+      'We expected more events per second. Customer endpoints respond at different speeds, and a slow receiver can keep a publisher waiting.',
+    alternative:
+      'A single delivery worker can absorb a short burst with a queue. When the incoming rate stays above that worker’s capacity, the queue keeps growing.',
+    choice:
+      'I separated delivery from publishing with a partitioned Kafka stream. A group of consumers shares HTTP delivery, and the delivery service schedules retries.',
+    cost: 'A consumer group can only put as many readers to work as it has partitions. Uneven traffic can leave one reader overloaded even while another is idle.',
+    outcome:
+      'We could add delivery capacity as demand grew without changing event producers. Automatic retries improved reliability when endpoints were unavailable.',
+    link: '/work/kafka-webhook-infrastructure/#webhooks',
+    action: 'Simulate a traffic spike',
+  },
+  {
+    id: 'routing',
+    title: 'Use response time to switch SMS providers',
+    constraint:
+      'A provider can continue accepting requests while customers wait longer for messages. An error count alone misses that slowdown.',
+    alternative:
+      'Waiting for an outright failure keeps traffic on the original route, but customers absorb the delay in the meantime.',
+    choice:
+      'I implemented automatic switching based on provider latency. Circuit breakers limit repeated calls during outages, and separate resource pools keep one failing route from exhausting the others.',
+    cost: 'Switching too eagerly can move healthy traffic unnecessarily. A timeout can also leave acceptance uncertain, so retrying blindly risks duplicate deliveries.',
+    outcome:
+      'Automatic failover improved response times for key customers during slowdowns and helped sustain delivery during outages.',
+    link: '/work/sms-delivery-sql-performance/#providers',
+    action: 'Try a provider outage',
+  },
+  {
+    id: 'compatibility',
+    title: 'Protect the behavior API clients rely on',
+    constraint:
+      'Existing customers depended on the public API’s responses and error codes. We needed a more maintainable implementation.',
+    alternative:
+      'Testing only the new implementation’s internal logic could miss an externally visible change, such as a different error code for the same request.',
+    choice: 'I migrated the legacy API to .NET 8 and added automated checks for behavior clients depend on.',
+    cost: 'Compatibility tests have to evolve deliberately. An intentional change needs a contract review before updating the expected response.',
+    outcome:
+      'The new implementation was easier to maintain. Expanding the unit test suite raised coverage from 0% to 60%+ and reduced production regressions.',
+    link: '/work/kavenegar-public-api/',
+    action: 'Read the API case study',
+  },
+];
+---
+
+<Site
+  title="Engineering decision records"
+  description="Why I separated response time from database writes, planned for webhook growth, switched providers and protected API compatibility."
+>
+  <article class="page">
+    <a class="link" href="/writing/">
+      <ArrowLeft size={16} /> Writing & Lab
+    </a>
+    <h1>Engineering decision records</h1>
+    <p class="lead">
+      Four decisions from my work at Kavenegar. I’ve included an alternative for each to explain the trade-off
+      in hindsight.
+    </p>
+    <ol class="my-8 space-y-3">
+      {decisions.map((record, i) => (
+        <li>
+          <a class="link" href={'#' + record.id}>
+            <span class="meta mr-2">0{i + 1}</span>
+            {record.title}
+          </a>
+        </li>
+      ))}
+    </ol>
+    {decisions.map((record, i) => (
+      <section id={record.id} class="mt-16 border-t border-[var(--rule)] pt-8">
+        <p class="eyebrow mb-3">Decision 0{i + 1} · Implemented</p>
+        <h2>{record.title}</h2>
+        <dl class="my-6">
+          {Object.entries({
+            Constraint: record.constraint,
+            Alternative: record.alternative,
+            Decision: record.choice,
+            'Trade-off': record.cost,
+            Outcome: record.outcome,
+          }).map(([label, body]) => (
+            <div class="grid sm:grid-cols-[8rem_1fr] gap-1 py-3">
+              <dt class="meta pt-0.5">{label}</dt>
+              <dd class="leading-relaxed text-[var(--body)]">{body}</dd>
+            </div>
+          ))}
+        </dl>
+        <a class="link" href={record.link}>
+          {record.action} →
+        </a>
+      </section>
+    ))}
+  </article>
+</Site>

@@ -1,48 +1,248 @@
 ---
-// Draw from back to front along the isometric axes.
-const blocks = Array.from({length:27}, (_,i) => {
-  const x = i%3, y = Math.floor(i/3)%3, z = Math.floor(i/9);
-  return {
-    x: 275 + (x-y)*49, y: 207 + (x+y)*28 - z*56,
-    accent: x+y+z === 4 && x*y*z === 2,
-    depth: x+y+z,
-  };
-}).sort((a,b) => a.depth-b.depth);
+/* Project the API, event stream, storage and delivery nodes onto the same 2:1 grid. */
+const terminals = [
+  [54, 202],
+  [172, 68],
+  [436, 58],
+  [548, 220],
+  [182, 418],
+  [405, 440],
+  [300, 462],
+];
+const packets = [
+  [136, 198],
+  [472, 191],
+  [139, 320],
+  [464, 321],
+  [348, 428],
+];
 ---
-<svg class="system" viewBox="0 0 550 470" aria-hidden="true" fill="none" stroke-linejoin="round">
+
+<svg
+  class="system"
+  viewBox="0 0 600 490"
+  role="img"
+  aria-labelledby="system-title"
+  fill="none"
+  stroke-linejoin="round"
+  stroke-linecap="round"
+>
+  <title id="system-title">An API, event stream, database and delivery service connected in a messaging system.</title>
   <defs>
-    <pattern id="grid" width="70" height="40" patternUnits="userSpaceOnUse">
-      <path d="M0 0 70 40M0 40 70 0" stroke="currentColor" opacity=".16" stroke-width=".75"/>
+    <pattern id="grid" width="72" height="36" patternUnits="userSpaceOnUse" x="12" y="12">
+      <path d="M0 0 72 36M0 36 72 0" stroke="currentColor" />
     </pattern>
-    <pattern id="dots" width="3" height="3" patternUnits="userSpaceOnUse">
-      <circle cx="1" cy="1" r=".65" fill="currentColor"/>
+    <pattern id="vents" width="5" height="6" patternUnits="userSpaceOnUse">
+      <path d="M1 0v6" stroke="currentColor" stroke-width="1.6" />
     </pattern>
-    <g id="block" stroke="var(--line)" stroke-width="1.25">
-      <path d="M-39 0 0-22.5 39 0 0 22.5Z" fill="var(--top)"/>
-      <path d="M-39 0 0 22.5V67.5L-39 45Z" fill="var(--left)"/>
-      <path d="M39 0 0 22.5V67.5L39 45Z" fill="var(--right)"/>
-      <path d="M39 0 0 22.5V67.5L39 45Z" fill="url(#dots)" opacity=".42" stroke="none"/>
+    <linearGradient id="top" x1="0" x2=".8" y1=".1" y2=".9">
+      <stop stop-color="var(--lid)" />
+      <stop offset="1" stop-color="var(--face)" />
+    </linearGradient>
+    <linearGradient id="side">
+      <stop stop-color="var(--edge)" />
+      <stop offset=".48" stop-color="var(--face)" />
+      <stop offset=".52" stop-color="var(--edge)" />
+      <stop offset="1" stop-color="var(--shade)" />
+    </linearGradient>
+    <linearGradient id="core">
+      <stop stop-color="#ff7027" />
+      <stop offset=".48" stop-color="#ff8b3e" />
+      <stop offset=".52" stop-color="#f3540d" />
+      <stop offset="1" stop-color="#cb3902" />
+    </linearGradient>
+    <path
+      id="plate"
+      d="M-135 -5 -11 -67Q0 -72 11 -67L135 -5Q145 0 135 5L11 67Q0 72 -11 67L-135 5Q-145 0 -135 -5Z"
+    />
+    <path id="wall" d="M-140 0V27Q-140 30 -135 32L-11 94Q0 99 11 94L135 32Q140 30 140 27V0" />
+    <g id="chassis" stroke="var(--line)" stroke-width="1.25">
+      <use href="#wall" fill="url(#side)" />
+      <use href="#plate" fill="url(#top)" />
+      <path d="M-138 25 -10 89Q0 94 10 89L138 25" opacity=".6" stroke-width=".8" />
+      <g transform="matrix(1 .5 0 1 -126 16)" stroke-width="1">
+        <rect width="34" height="7" rx="2" fill="#25252a" />
+        {[5, 12, 19, 26].map((x) => (
+          <circle cx={x} cy="3.5" r="1.5" fill="#ff803f" stroke="none" />
+        ))}
+        <rect x="79" width="32" height="9" fill="url(#vents)" stroke="none" opacity=".75" />
+      </g>
+      <g transform="matrix(1 -.5 0 1 19 69)">
+        <rect width="60" height="10" fill="url(#vents)" stroke="none" opacity=".75" />
+        <path d="M89 4h15" stroke-width="3" stroke="var(--signal)" />
+      </g>
     </g>
-    <g id="terminal" stroke="currentColor" fill="var(--bg)" stroke-width="1.4">
-      <circle r="5"/><circle r="1.4" fill="currentColor"/>
+    <g id="node" stroke="var(--line)" stroke-width="1.35">
+      <path d="M-49 0V10Q-49 13 -44 15L-9 33Q0 37 9 33L44 15Q49 13 49 10V0" fill="url(#side)" />
+      <path
+        d="M-44 -5 -9 -23Q0 -27 9 -23L44 -5Q54 0 44 5L9 23Q0 27 -9 23L-44 5Q-54 0 -44 -5Z"
+        fill="url(#top)"
+      />
+    </g>
+    <g id="packet" stroke="#bc3902" stroke-width=".8">
+      <path d="M-8 0 0 -4 8 0 0 4Z" fill="#ff9a54" />
+      <path d="M-8 0 0 4V13L-8 9Z" fill="#ff7026" />
+      <path d="M8 0 0 4V13L8 9Z" fill="#ed4800" />
     </g>
   </defs>
-  <rect width="550" height="470" fill="url(#grid)" style="mask-image:radial-gradient(ellipse,#000 40%,transparent 73%)"/>
-  <g stroke="currentColor" stroke-width="1.15">
-    <path d="M50 163l70 40 105-60M92 310l88-50M310 352l85 49 69-40M369 236l95-55v-48M362 139l70-40M184 156l-70-40V70"/>
-    <path stroke-dasharray="4 5" d="M275 22v408M40 95l474 271M46 370l461-264M138 308v-170M412 313V155M162 387l85-49M56 272l96-55" opacity=".52"/>
-    <path stroke="#f15a18" stroke-width="2" d="M178 235l-101 58v-47M309 111l75-43M340 277l87 50 73-42M232 316l-91 52"/>
+
+  <rect
+    width="600"
+    height="490"
+    fill="url(#grid)"
+    opacity=".05"
+    style="mask-image:radial-gradient(ellipse,#000 54%,transparent 73%)"
+  />
+  <g stroke="currentColor" stroke-width="1.1" opacity=".4">
+    {[
+      [84, 66],
+      [516, 66],
+      [48, 264],
+      [552, 264],
+      [84, 390],
+      [516, 390],
+      [300, 30],
+      [300, 462],
+    ].map(([x, y]) => (
+      <path d={`M${x - 4} ${y}h8m-4 -4v8`} />
+    ))}
+    <path
+      stroke-dasharray="3 5"
+      d="M300 32V461M30 111 570 381M30 381 570 111M160 132V348M440 132V348M76 178 436 358M524 178 164 358"
+    />
+    <path d="M54 202 174 262M172 68 244 104M436 58 344 104M548 220 408 290M182 418 254 382M405 440 309 392M300 462V395" />
+    {terminals.map(([cx, cy]) => (
+      <circle cx={cx} cy={cy} r="3" fill="var(--bg)" />
+    ))}
   </g>
-  {[[50,163],[464,133],[114,70],[464,361],[56,272],[432,99],[162,387],[275,22]].map(([x,y])=><use href="#terminal" x={x} y={y}/>)}
-  {[[77,246],[384,68],[500,285],[141,368],[427,327],[120,203]].map(([cx,cy])=><circle cx={cx} cy={cy} r="5" fill="#f15a18"/>)}
-  {blocks.map(b => <use href="#block" x={b.x} y={b.y} class:list={{hot:b.accent}}/>)}
-  <use href="#block" transform="translate(87 301) scale(.43)"/>
-  <use href="#block" transform="translate(464 181) scale(.42)" class="hot"/>
-  <use href="#block" transform="translate(395 385) scale(.38)"/>
+  <g stroke="var(--line)" stroke-width="1.45">
+    <path d="M96 148 154 177 200 154M506 146 442 178 398 156M94 350 190 302M506 350 410 302" />
+    <path d="M72 196 130 225 166 207M522 201 464 230 428 212M112 386 214 335M488 386 386 335" opacity=".45" />
+    <path
+      d="M96 130V186L196 236M506 125V183L406 233M94 354 192 305M506 354 408 305M236 374 348 430 405 402"
+      stroke="var(--signal)"
+      stroke-width="2"
+    />
+    {[
+      [72, 196],
+      [522, 201],
+      [112, 386],
+      [488, 386],
+      [405, 402],
+    ].map(([cx, cy]) => (
+      <circle cx={cx} cy={cy} r="4" fill="var(--bg)" />
+    ))}
+  </g>
+  {packets.map(([x, y]) => (
+    <use href="#packet" x={x} y={y} />
+  ))}
+
+  <!-- Storage, broker and application layers -->
+  <g transform="translate(300 314)">
+    <use href="#plate" y="52" fill="currentColor" opacity=".06" />
+    <use href="#plate" y="40" fill="var(--shade)" stroke="var(--line)" stroke-dasharray="3 4" />
+    <use href="#chassis" />
+    <use href="#plate" transform="scale(.84)" fill="var(--shade)" stroke="var(--line)" />
+    <use href="#plate" transform="scale(.72)" fill="var(--edge)" stroke="var(--line)" />
+  </g>
+  <g transform="translate(300 224)" stroke="#b53a07" stroke-width="1.25">
+    <use href="#wall" fill="url(#core)" />
+    <use href="#plate" fill="#ff8b43" />
+    <use href="#plate" transform="scale(.88)" fill="#f35a16" />
+    <path d="M-138 22 -10 86Q0 91 10 86L138 22" stroke="#ffb675" />
+    <g transform="matrix(1 .5 0 1 -121 18)" fill="#ffe4ce" stroke="none">
+      {[0, 9, 18].map((x) => (
+        <circle cx={x} r="2.5" />
+      ))}
+      <rect x="60" y="-3" width="38" height="6" rx="2" fill="#bc3700" />
+    </g>
+    <g transform="matrix(1 -.5 0 1 30 68)" stroke="#ffca97" stroke-width="3">
+      <path d="M0 0h19M27 0h8M43 0h30" />
+    </g>
+  </g>
+  <g transform="translate(300 134)">
+    <use href="#chassis" />
+    <use href="#plate" transform="scale(.9)" stroke="var(--line)" stroke-width=".8" opacity=".55" />
+    {[-1, 1].map((s) => (
+      <g fill="var(--line)">
+        <ellipse cx={s * 110} rx="2.8" ry="1.5" />
+        <ellipse cy={s * 55} rx="2.8" ry="1.5" />
+      </g>
+    ))}
+    <g transform="translate(0 -3) scale(1.2 .89)">
+      <path d="M-38 -10 0 -30 38 -10 0 10Z M-38 13 -30 9 0 25 30 9 38 13 0 33Z" fill="currentColor" />
+      <path d="M-38 2 -30 -2 0 14 30 -2 38 2 0 22Z" fill="var(--signal)" />
+    </g>
+  </g>
+
+  <!-- Services attached to the stack -->
+  <g transform="translate(96 132)">
+    <use href="#node" />
+    <text
+      transform="matrix(.92 .46 -.8 .4 0 0)"
+      text-anchor="middle"
+      y="8"
+      fill="currentColor"
+      font-size="21"
+      font-weight="730"
+    >
+      API
+    </text>
+  </g>
+  <g transform="translate(506 134)" stroke="var(--line)" stroke-width="1.35">
+    {[0, -17, -34].map((y) => (
+      <g transform={`translate(0 ${y})`}>
+        <path d="M-32 0V14A32 14 0 0 0 32 14V0" fill="url(#side)" />
+        <ellipse rx="32" ry="14" fill="url(#top)" />
+        <path d="M-21 16l5 2" stroke="var(--signal)" stroke-width="2.8" />
+      </g>
+    ))}
+    <ellipse cy="-34" rx="24" ry="9.5" stroke-width=".8" opacity=".6" />
+  </g>
+  <g transform="translate(94 341)">
+    <use href="#node" />
+    <g transform="matrix(1 -.5 1 .5 -5 3)" stroke="currentColor" stroke-width="3">
+      <path d="M0 0V-16M0 0V16M0 0 15 -9M0 0 15 9" />
+      {[
+        [0, -16],
+        [0, 16],
+        [15, -9],
+        [15, 9],
+        [0, 0],
+      ].map(([cx, cy]) => (
+        <circle cx={cx} cy={cy} r={cx === cy ? 6 : 4} fill="var(--face)" />
+      ))}
+    </g>
+  </g>
+  <g transform="translate(506 341)">
+    <use href="#node" />
+    <g transform="matrix(1 .5 -1 .5 0 0)" stroke="currentColor" stroke-width="2.8">
+      <rect x="-16" y="-12" width="32" height="24" rx="3" />
+      <path d="M-15 -9 0 2 15 -9" />
+    </g>
+  </g>
 </svg>
 <style>
-  .system { --line:#222427; --top:#fff; --left:#f6f5f1; --right:#d7d7d4; color:#27292a; width:100% }
-  :global([data-theme=dark]) .system { --line:#c3c4c0; --top:#343536; --left:#242526; --right:#171819; color:#ecebe6 }
-  .hot { --line:#ab3609; --top:#ff8c4a; --left:#ff611b; --right:#df4509; color:#862708 }
-  @media(max-width:800px){.system{display:none}}
+  .system {
+    --lid: #fff;
+    --face: #f5f6f7;
+    --edge: #e2e3e6;
+    --shade: #b7bac2;
+    --line: #37373c;
+    width: 111%;
+    margin-left: -5.5%;
+  }
+  :global([data-theme='dark']) .system {
+    --lid: #45454c;
+    --face: #252529;
+    --edge: #1d1d21;
+    --shade: #101013;
+    --line: #bdbdc6;
+  }
+  @media (max-width: 800px) {
+    .system {
+      width: min(100%, 430px);
+      margin: 0;
+    }
+  }
 </style>

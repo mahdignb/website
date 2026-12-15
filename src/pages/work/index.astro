@@ -1,11 +1,75 @@
 ---
+import { Database, ChartNoAxesCombined, Package, ListChecks } from '@lucide/astro';
 import Site from '../../layouts/Site.astro';
 import Projects from '../../components/Projects.astro';
+
+const highlights = [
+  {
+    icon: Database,
+    title: 'Reducing database load',
+    detail:
+      'Repeated reads were competing with writes for database capacity. I tuned queries and cached frequently requested data, reducing load and improving response times.',
+  },
+  {
+    icon: ChartNoAxesCombined,
+    title: 'Faster incident diagnosis',
+    detail:
+      'Customers can wait longer even when requests succeed. I built dashboards and alerts for p95 and p99 latency, throughput and failures so the team could spot slowdowns earlier.',
+  },
+  {
+    icon: ListChecks,
+    title: 'Catching regressions before release',
+    detail:
+      'I added tests for the behavior clients rely on, including how the API handles errors. Unit test coverage rose from 0% to over 60%, and fewer regressions reached production.',
+  },
+  {
+    icon: Package,
+    title: 'Less integration work for teams',
+    detail:
+      'Teams were writing the same client code for each application. I built internal SDKs so they could reuse integrations with core services and spend less time connecting new applications.',
+  },
+];
 ---
-<Site title="Selected Work" description="Engineering case studies on public API modernization, Kafka webhook delivery, and SQL Server performance at Kavenegar.">
-  <div class="page">
+
+<Site
+  title="Selected Work"
+  description="How Mahdi Ghanbari protected API compatibility, designed webhook delivery for higher throughput and kept SMS moving during provider slowdowns."
+>
+  <div class="page wide">
     <p class="eyebrow">Engineering case studies</p>
     <h1>Selected Work</h1>
     <Projects />
+    <section class="mt-16" id="platform">
+      <h2 class="mb-6">Platform engineering at Kavenegar</h2>
+      <div class="grid gap-4 md:grid-cols-2">
+        {highlights.map(({ icon: Icon, title, detail }) => (
+          <article class="entry">
+            <h3 class="flex gap-3 items-center">
+              <Icon size={20} class="shrink-0 text-[var(--accent)]" />
+              {title}
+            </h3>
+            <p>{detail}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section class="mt-16 max-w-3xl">
+      <h2 class="mb-5">Healthcare automation at RSYNTECH</h2>
+      <div class="prose dark:prose-invert">
+        <p>
+          Recurring healthcare workflows depended on people repeating the same steps. I scheduled those jobs
+          to run automatically and wrote scripts for backups and deployments. This reduced manual work and
+          made recurring operations more consistent.
+        </p>
+        <p>
+          To keep feature changes from disrupting existing workflows, I separated queries from updates and
+          moved repeated business rules into shared services. I also documented the APIs and tested the
+          behavior the front-end team depended on.
+        </p>
+        <p>
+          <a href="/about/#experience">More about my roles and responsibilities</a>
+        </p>
+      </div>
+    </section>
   </div>
 </Site>

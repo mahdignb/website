@@ -1,12 +1,69 @@
 ---
 import { getCollection } from 'astro:content';
 import { ArrowUpRight } from '@lucide/astro';
-const projects = (await getCollection('work')).sort((a,b)=>a.data.order-b.data.order);
+import ProjectDiagram from './ProjectDiagram.astro';
+import Tags from './Tags.astro';
+const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 const Heading = Astro.url.pathname === '/' ? 'h3' : 'h2';
+const kavenegarProjects = [
+  'kavenegar-public-api',
+  'kafka-webhook-infrastructure',
+  'sms-delivery-sql-performance',
+];
 ---
-{projects.map(({data,id}) =>
-  <a class="entry" href={`/work/${id}/`}>
-    <div><Heading>{data.title}</Heading><p>{data.summary}</p><div class="meta">{data.tags.join(' · ')}</div></div>
-    <ArrowUpRight size={22}/>
-  </a>
-)}
+
+<div class="space-y-4">
+  {projects.map(({ data, id }) => (
+    <a class="entry project" href={`/work/${id}/`}>
+      {kavenegarProjects.includes(id) && (
+        <div class="diagram">
+          <ProjectDiagram project={id} />
+        </div>
+      )}
+      <div class="grow min-w-0">
+        <div class="flex items-start gap-4 justify-between">
+          <div>
+            {kavenegarProjects.includes(id) && (
+              <div class="meta mb-2">Kavenegar · Senior Backend Engineer</div>
+            )}
+            <Heading>{data.title}</Heading>
+          </div>
+          <ArrowUpRight class="arrow" size={20} />
+        </div>
+        <p>{data.summary}</p>
+        <Tags tags={data.tags} />
+      </div>
+    </a>
+  ))}
+</div>
+<style>
+  .project {
+    display: flex;
+    align-items: center;
+    gap: clamp(24px, 3vw, 48px);
+  }
+  .diagram {
+    flex: 0 0 17%;
+    max-width: 175px;
+  }
+  @media (max-width: 700px) {
+    .project {
+      position: relative;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .project :global(.arrow) {
+      position: absolute;
+      top: 20px;
+      right: 18px;
+    }
+    .project .meta {
+      font-size: 0.75rem;
+    }
+    .diagram {
+      width: 125px;
+      align-self: center;
+    }
+  }
+</style>

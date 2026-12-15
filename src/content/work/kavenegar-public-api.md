@@ -1,27 +1,23 @@
 ---
-title: Modernizing a High-Throughput Public API
-summary: Moving Kavenegar’s public API from VB.NET to ASP.NET Core brought reported latency down from about 8.5 seconds to 25 milliseconds.
-tags: [.NET 8, SQL Server, Observability]
+title: Modernizing a Public API Customers Depend On
+summary: Customers had built integrations around the API’s existing behavior. I made the code easier to maintain and added tests to catch changes that could break those integrations.
+tags: [API design, Compatibility, Regression testing]
 order: 1
 ---
-## Problem
+## What clients depend on
 
-I joined Kavenegar in November 2023. The communications platform handles over 30 million requests a day. The legacy VB.NET public API was slow, and there were no automated tests to catch changes in behavior during a migration.
+A customer’s application might use an error code to decide whether to retry a request. Changing that code can break the customer’s workflow even when the new implementation handles the request correctly.
 
-## Architecture & approach
+At Kavenegar, we needed to make the public API easier to change while preserving the behavior customers relied on. I migrated the implementation from VB.NET to ASP.NET Core on .NET 8.
 
-I migrated the public API to ASP.NET Core on .NET 8. Alongside the runtime change, I optimized SQL Server queries, introduced caching and built automated tests from scratch. I also improved production observability to make it easier to understand where a request spends its time.
+## Choosing what to test
 
-Modernization toward .NET 10 is ongoing.
+I focused on what a caller could observe. If a request is invalid, which error does the client receive? When the request succeeds, can the client still read the response?
 
-## Technical concepts
+Those questions shaped the tests I wrote with xUnit. A test can exercise every line in a handler and still miss a changed error code. Checking the actual response is what catches that regression.
 
-- **Query cost:** A faster request handler still waits for the database. Query optimization addresses the cost of each database call.
-- **Caching:** Reusing a result can remove the call entirely. The trade-off is deciding how long callers can safely see an older value.
-- **Regression testing:** Coverage gives a rough indication of how much code a test suite exercises. The more important question for a public API is whether clients can still rely on its behavior.
+## What changed
 
-## Impact
+The migration gave the team a more maintainable codebase. Expanding the unit test suite raised coverage from **0% to 60%+** and reduced production regressions.
 
-Reported latency fell from **about 8,500 ms to 25 ms**, a roughly **340×** improvement, or **99.7%** reduction. Automated test coverage grew from **0% to about 60%**.
-
-The latency figures describe the combined modernization work. They don’t isolate the effect of the runtime upgrade, caching or SQL changes individually.
+Internal teams faced a related maintenance problem. Each application that integrated with a core service had to implement the same client logic. I built shared SDKs so teams could reuse that code and spend less time on each new integration.

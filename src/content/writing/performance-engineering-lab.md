@@ -1,14 +1,18 @@
 ---
 title: Performance Engineering Lab
-summary: A plan for reproducible experiments with SQL Server, Redis memory use and .NET serialization.
-tags: [Benchmarking, Latency, .NET]
+summary: Can a change improve throughput while making the slowest requests worse? A benchmark design for comparing the cost of batching, caching and serialization.
+tags: [Benchmarking, Tail latency, Throughput]
 ---
-## Planned experiments
+## Benchmark design
 
-I want to start with a question: when does a change that improves average response time make the slowest requests worse?
+A faster average can hide a worse experience for the people who wait longest. Compare the median response time with p95 and p99 latency while holding the request rate and sample data constant.
 
-- **SQL Server:** Vary batch size while holding the total number of inserted rows constant.
-- **Redis:** Measure the memory cost of storing the same data with different key layouts.
-- **.NET:** Compare serialization time and allocations across payload sizes.
+## Three workloads
 
-For each experiment I plan to share the environment, workload and steps to reproduce it. I’ll compare latency distributions, including the median and 99th percentile, so the slowest requests stay visible.
+- **Batching writes.** Vary the size of an insert batch in SQL Server while keeping the total row count fixed. Record throughput and how long concurrent requests wait.
+- **Caching messages.** Store the same messages under different key layouts in Redis. Measure memory use and the time it takes to retrieve a message.
+- **Serializing requests.** Increase the message size in a .NET service and measure serialization time and memory allocations per operation.
+
+## Reading the results
+
+Report throughput alongside the latency distribution. If a batch size improves write throughput but slows down concurrent reads, the decision depends on how long those readers can wait. Record the test environment and workload with each run so another engineer can repeat the comparison.

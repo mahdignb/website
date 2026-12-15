@@ -1,59 +1,230 @@
 ---
 import Site from '../layouts/Site.astro';
 import System from '../components/System.astro';
+import Mentorship from '../components/Mentorship.astro';
 import Impact from '../components/Impact.astro';
 import Projects from '../components/Projects.astro';
 import { ArrowRight, Mail } from '@lucide/astro';
 import { contacts } from '../links';
 ---
-<Site title="Senior Backend Engineer" description="Mahdi Ghanbari’s engineering work and notes on distributed systems, .NET performance, and reliability at scale.">
+
+<Site
+  title="Senior Backend Engineer"
+  description="Mahdi Ghanbari is a Senior Backend Engineer and Technical Fellow at Kavenegar. He designs messaging systems to handle growing traffic and keep deliveries moving through provider outages."
+>
   <section class="hero">
     <div>
-      <p class="eyebrow">Engineering systems that scale.</p>
-      <h1>Senior Backend Engineer.<br/>Systems Thinker.<br/><span>Curious by Nature.</span></h1>
-      <p class="intro">I'm Mahdi, a software engineer focused on distributed systems, performance, and reliability. I enjoy understanding how things work beneath the surface and building software that performs well when it matters most.</p>
+      <p class="eyebrow">Technical Fellow at Kavenegar</p>
+      <h1>
+        Senior Backend Engineer.
+        <br />
+        Distributed systems.
+        <br />
+        <span>Reliable messaging.</span>
+      </h1>
+      <p class="intro">
+        I’m Mahdi. I’ve spent 6+ years building backend systems. At Kavenegar, I design services that can
+        deliver more messages as traffic grows and keep them moving when an SMS provider slows down.
+      </p>
       <div class="actions flex items-center">
-        <a class="primary" href="/work/">Read Case Studies <ArrowRight size={17}/></a>
-        <a href="/about/">About</a>
+        <a class="primary" href="/work/">
+          Read Case Studies <ArrowRight size={17} />
+        </a>
+        <a class="secondary" href="/about/">
+          About
+        </a>
         <div class="social flex items-center">
-          <a aria-label="GitHub" href={contacts.GitHub}><svg viewBox="0 0 24 24" width="21" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.3-1.7-1.3-1.7-1.05-.73.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.03 1.78 2.71 1.27 3.38.97.1-.75.4-1.27.74-1.56-2.58-.3-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.2-3.13-.12-.29-.52-1.47.11-3.08 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.61.24 2.79.12 3.08.75.82 1.2 1.86 1.2 3.13 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a>
-          <a aria-label="LinkedIn" href={contacts.LinkedIn}><svg viewBox="0 0 24 24" width="21" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h18q2 0 2 2v18q0 2-2 2H3q-2 0-2-2V3q0-2 2-2ZM4 9v11h3V9Zm1.5-5.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM10 9v11h3.2v-6c0-3 3.7-3 3.7 0v6H20v-6.7c0-5.3-5-5.4-6.9-3V9Z"/></svg></a>
-          <a aria-label="Email" href={contacts.Email}><Mail size={22} stroke-width={1.8}/></a>
+          <a aria-label="GitHub" href={contacts.GitHub}>
+            <svg viewBox="0 0 24 24" width="21" fill="currentColor" aria-hidden="true">
+              <path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.3-1.7-1.3-1.7-1.05-.73.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.03 1.78 2.71 1.27 3.38.97.1-.75.4-1.27.74-1.56-2.58-.3-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.2-3.13-.12-.29-.52-1.47.11-3.08 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.61.24 2.79.12 3.08.75.82 1.2 1.86 1.2 3.13 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z" />
+            </svg>
+          </a>
+          <a aria-label="LinkedIn" href={contacts.LinkedIn}>
+            <svg viewBox="0 0 24 24" width="21" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M3 1h18q2 0 2 2v18q0 2-2 2H3q-2 0-2-2V3q0-2 2-2ZM4 9v11h3V9Zm1.5-5.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM10 9v11h3.2v-6c0-3 3.7-3 3.7 0v6H20v-6.7c0-5.3-5-5.4-6.9-3V9Z"
+              />
+            </svg>
+          </a>
+          <a aria-label="Email" href={contacts.Email}>
+            <Mail size={22} stroke-width={1.8} />
+          </a>
         </div>
       </div>
     </div>
     <System />
   </section>
-  <Impact />
-  <section class="mt-16">
-    <div class="flex items-center justify-between mb-6">
-      <h2>Selected Work</h2><a class="link" href="/work/">All work <ArrowRight size={17}/></a>
+  <div class="space-y-16 lg:space-y-20">
+    <Impact />
+    <section>
+      <div class="flex items-center justify-between mb-6">
+        <h2>Selected Work</h2>
+        <a class="link" href="/work/">
+          All work <ArrowRight size={17} />
+        </a>
+      </div>
+      <Projects />
+      <div class="flex flex-wrap gap-x-7 gap-y-3 mt-6">
+        <a href="/writing/#simulators" class="link">
+          Explore the simulations <ArrowRight size={16} />
+        </a>
+        <a href="/writing/decisions/" class="link">
+          Decision records <ArrowRight size={16} />
+        </a>
+        <a href="/writing/incidents/" class="link">
+          Incident walkthroughs <ArrowRight size={16} />
+        </a>
+      </div>
+    </section>
+    <div class="grid gap-12 lg:grid-cols-[1.55fr_1fr] lg:gap-16">
+      <section class="max-w-3xl">
+        <h2>Engineering Philosophy</h2>
+        <p class="my-5 text-lg sm:text-xl leading-relaxed text-[var(--body)]">
+          A message can leave a queue and still never reach its destination. That’s why I follow requests
+          through the whole delivery path, from the first database write to the provider’s response.
+        </p>
+        <a class="link" href="/about/#principles">
+          My engineering principles <ArrowRight size={17} />
+        </a>
+      </section>
+      <div class="lg:border-l lg:border-[var(--rule)] lg:pl-12">
+        <Mentorship />
+      </div>
     </div>
-    <Projects />
-  </section>
-  <section class="mt-16 max-w-3xl">
-    <h2>Engineering Philosophy</h2>
-    <p class="my-5 text-xl leading-relaxed">I believe good engineering is less about knowing every technology and more about asking better questions, understanding trade-offs, and taking responsibility for the systems we build.</p>
-    <a class="link" href="/about/#principles">My engineering principles <ArrowRight size={17}/></a>
-  </section>
+  </div>
 </Site>
 <style>
-  section.mt-16{content-visibility:auto;contain-intrinsic-block-size:auto 300px}
-  section.mt-16:has(.entry){contain-intrinsic-block-size:auto 640px}
-  .hero{display:grid;grid-template-columns:55% 45%;align-items:center;padding:clamp(54px,5.5vw,82px) 0}
-  h1{font-size:clamp(32px,4.15vw,56px);line-height:1.09;letter-spacing:-.061em;font-weight:650;margin:21px 0}
-  h1 span{color:var(--muted)}
-  .intro{color:var(--body);font-size:clamp(16px,1.34vw,18px);line-height:1.68;max-width:550px;letter-spacing:-.012em}
-  .actions{gap:26px;margin-top:30px;font-size:15px;font-weight:550}
-  .primary{padding:13px 19px;background:var(--ink);color:var(--bg);border-radius:7px;gap:14px}
-  .primary:hover{background:var(--accent);color:var(--bg)}
-  .social{border-left:1px solid var(--rule);padding-left:24px;gap:20px;color:var(--body)}
-  .social a{height:26px;min-width:24px}
-  @media(min-width:801px) and (max-width:950px){
-    .actions{gap:16px;font-size:14px}
-    .primary{padding:12px 14px;gap:8px}
-    .social{gap:13px;padding-left:16px}
+  .hero {
+    display: grid;
+    grid-template-columns: 56% 44%;
+    align-items: center;
+    padding: clamp(54px, 5vw, 72px) 0;
   }
-  @media(max-width:800px){.hero{display:block}h1{font-size:clamp(28px,7.4vw,51px)}}
-  @media(max-width:520px){.hero{padding:40px 0}.actions{gap:14px;font-size:13px}.social{gap:8px;padding-left:10px}.primary{padding:12px 9px;gap:5px}.actions{flex-wrap:wrap}}
+  h1 {
+    font-size: clamp(2rem, 4.14vw, 3.3rem);
+    line-height: 1.095;
+    letter-spacing: -0.057em;
+    margin: 22px 0;
+  }
+  h1 span {
+    color: var(--muted);
+  }
+  .intro {
+    color: var(--body);
+    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    line-height: 1.67;
+    max-width: min(33rem, 91%);
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+  .actions {
+    gap: 12px;
+    margin-top: 30px;
+    font-size: 14px;
+    font-weight: 550;
+    flex-wrap: wrap;
+  }
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .primary,
+  .secondary {
+    padding-inline: 18px;
+    height: 45px;
+    border-radius: 8px;
+    gap: 14px;
+  }
+  .primary {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .primary:hover {
+    background: var(--accent);
+  }
+  .secondary {
+    background: var(--card);
+    border: 1px solid var(--rule);
+  }
+  .secondary:hover {
+    border-color: var(--signal);
+  }
+  .social {
+    border-left: 1px solid var(--rule);
+    padding-left: 16px;
+    margin-left: 10px;
+    height: 24px;
+    gap: 8px;
+    color: var(--body);
+  }
+  .social a {
+    width: 34px;
+    height: 36px;
+  }
+  @media (max-width: 940px) {
+    .actions {
+      gap: 8px;
+    }
+    .primary,
+    .secondary {
+      padding-inline: 12px;
+      gap: 9px;
+    }
+    .social {
+      gap: 2px;
+      padding-left: 8px;
+      margin-left: 4px;
+    }
+  }
+  @media (max-width: 800px) {
+    .hero {
+      display: flex;
+      flex-direction: column;
+      padding: 44px 0 24px;
+      gap: 24px;
+    }
+    h1 {
+      font-size: clamp(1.7rem, 7.6vw, 3.1rem);
+      margin-block: 18px;
+    }
+    .intro {
+      max-width: 36rem;
+    }
+    .actions {
+      margin-top: 24px;
+    }
+  }
+  @media (max-width: 440px) {
+    .actions {
+      font-size: 13px;
+      gap: 7px;
+    }
+    .primary,
+    .secondary {
+      padding-inline: 10px;
+      gap: 5px;
+      height: 42px;
+    }
+    .social {
+      gap: 0;
+      padding-left: 5px;
+      margin: 0;
+    }
+    .social a {
+      width: 32px;
+    }
+    .social svg {
+      width: 18px;
+    }
+  }
+  @media (max-width: 364px) {
+    .social {
+      border: 0;
+      padding: 0;
+      flex-basis: 100%;
+      height: auto;
+    }
+  }
 </style>
