@@ -72,5 +72,25 @@ const active = path.startsWith('/work/') ? 'systems' : path.split('/')[1] || 'ho
         </div>
       </div>
     </footer>
+    <script is:inline>
+      // Prefetch Systems and About after the current page has loaded.
+      window.addEventListener('load', () => {
+        if (navigator.connection?.saveData) return;
+        const urls = ['/systems/', '/about/'].filter(path => path !== location.pathname);
+        if (HTMLScriptElement.supports?.('speculationrules')) {
+          const rules = document.createElement('script');
+          rules.type = 'speculationrules';
+          rules.textContent = JSON.stringify({ prefetch: [{ urls }] });
+          document.head.append(rules);
+          return;
+        }
+        for (const path of urls) {
+          const link = document.createElement('link');
+          link.rel = 'prefetch';
+          link.href = path;
+          document.head.append(link);
+        }
+      }, { once: true });
+    </script>
   </body>
 </html>
