@@ -9,14 +9,14 @@ Use `npm run preview` to serve that build locally.
 - Add Markdown files to `src/content/work/` or `src/content/writing/`. The filename becomes the URL slug.
 - Each entry needs `title`, `summary` and `tags` in its frontmatter. Case studies also use numeric `order`.
 - The Writing navigation link appears once a post reaches its `published: YYYY-MM-DD` date (UTC). Set `draft: true` to keep a dated post private. Drafts, undated and future posts have no generated URLs. Reading time is calculated from the Markdown body.
-- In `src/pages/index.astro`, replace `<Desk slot="visual" />` with a sized portrait using the same slot to use a photo.
+- In `src/pages/index.astro`, replace `<Desk />` with a sized portrait inside the same wrapper to use a photo.
 - Edit the current interests in `src/data/exploring.ts`.
 
 Run `node --test tests/writing.test.mjs` to verify the publication rules.
 The homepage diagrams link to `/systems/`, `/experience/` and `/about/`.
 Published posts also appear in `/rss.xml`.
-React islands in `src/components/motion/` hydrate on idle or visibility and
-load Motion features asynchronously. Subpages use static Astro content with a shared clipboard island.
+The visualizer and clipboard button use inline event handlers in `Pipeline.astro`
+and `CopyEmail.astro`. Their controls work without a framework download.
 
 ## Deployment
 

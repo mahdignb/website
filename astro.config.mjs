@@ -1,8 +1,6 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
-import react from '@astrojs/react';
-
 export default defineConfig({
   site: 'https://mahdignb.ir',
   base: '/',
@@ -15,5 +13,4 @@ export default defineConfig({
   markdown: { syntaxHighlight: 'shiki' },
   vite: { plugins: [tailwindcss()] },
   devToolbar: { enabled: false },
-  integrations: [react()],
 });

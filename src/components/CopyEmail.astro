@@ -1,0 +1,44 @@
+---
+import { Clipboard, Check } from '@lucide/astro';
+import { contacts } from '../links';
+---
+<div class="with-icon">
+  <a class="font-mono" href={contacts.Email}>{contacts.Email.slice(7)}</a>
+  <button type="button" class="copy" aria-label="Copy email address">
+    <span><Clipboard size={16}/></span>
+    <span class="success"><Check size={16}/> Copied</span>
+  </button>
+  <span class="sr-only" role="status"></span>
+</div>
+<script is:inline>
+  {
+    const button = document.querySelector('#contact .copy');
+    const email = button.previousElementSibling.textContent.trim();
+    const status = button.nextElementSibling;
+    let timer;
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(email);
+      } catch {
+        window.prompt('Copy this email address:', email);
+        return;
+      }
+      button.classList.add('copied');
+      status.textContent = 'Email copied';
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        button.classList.remove('copied');
+        status.textContent = '';
+      }, 1500);
+    };
+  }
+</script>
+<style>
+  .copy:not(.copied) .success,.copy.copied span:first-child { opacity:0 }
+  @media (prefers-reduced-motion:no-preference) {
+    .copy { transition:scale var(--entrance) }
+    .copy:active { scale:.94 }
+    .copy span { transition:opacity 150ms, transform var(--entrance) }
+    .copy:not(.copied) .success,.copy.copied span:first-child { transform:translateY(-3px) scale(.85) }
+  }
+</style>

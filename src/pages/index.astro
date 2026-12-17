@@ -1,29 +1,29 @@
 ---
 import Site from '../layouts/Site.astro';
 import CoreStrengths from '../components/CoreStrengths.astro';
-import Pipeline from '../components/motion/Pipeline';
+import Pipeline from '../components/Pipeline.astro';
 import Visuals from '../components/Visuals.astro';
 import Icon from '../components/Icon.astro';
 import Desk from '../components/Desk.astro';
-import Hero from '../components/motion/Hero';
-import { spring } from 'motion/react';
+import { contacts } from '../links';
 import { ArrowRight, Compass } from '@lucide/astro';
-
-// Generate Motion's easing at build time so the entrance starts before idle hydration.
-const entrance = spring({ keyframes: [0, 1], stiffness: 300, damping: 28 }).toString();
 
 ---
 <Site title="Senior Backend Engineer" description="Mahdi Ghanbari builds resilient distributed systems in .NET, from APIs handling 40M+ daily requests at peak to asynchronous messaging and delivery pipelines.">
-    <section class="intro-block" style={{'--entrance': entrance}}>
-      <Hero client:idle>
-        <h1 slot="heading">Mahdi Ghanbari</h1>
-        <div slot="role" class="role">Senior Backend Engineer <span>Distributed Systems (.NET)</span></div>
-        <div slot="bio" class="intro">Engineering high-throughput, resilient distributed systems in .NET.</div>
-        <Icon slot="github" name="github"/>
-        <Icon slot="linkedin" name="linkedin"/>
-        <ArrowRight slot="arrow" size={15}/>
-        <Desk slot="visual" />
-      </Hero>
+    <section class="intro-block">
+      <div class="hero">
+        <div class="identity">
+          <div><h1>Mahdi Ghanbari</h1></div>
+          <div><div class="role">Senior Backend Engineer <span>Distributed Systems (.NET)</span></div></div>
+          <div><div class="intro">Engineering high-throughput, resilient distributed systems in .NET.</div></div>
+          <div class="actions">
+            <a class="with-icon" href={contacts.GitHub}><Icon name="github"/>GitHub</a>
+            <a class="with-icon" href={contacts.LinkedIn}><Icon name="linkedin"/>LinkedIn</a>
+            <a class="with-icon jump" href="/systems/">Deep Dives <ArrowRight size={15}/></a>
+          </div>
+        </div>
+        <div class="visual"><Desk /></div>
+      </div>
       <a class="mindset rounded-xl border px-5 py-3.5" href="/about/">
         <Compass size={15} class="glyph" aria-hidden="true"/>
         <span>Always learning—staying curious across distributed systems, AI, and the craft of reliable software.</span>
@@ -34,11 +34,7 @@ const entrance = spring({ keyframes: [0, 1], stiffness: 300, damping: 28 }).toSt
     <CoreStrengths />
     <section id="systems">
       <h2 class="heading">Systems Architecture</h2>
-      <Pipeline client:visible>
-        <Icon name="api" slot="api"/><Icon name="send" slot="messaging"/><Icon name="webhooks" slot="delivery"/>
-        <Icon name="shield" slot="shield"/><Icon name="layers" slot="layers"/><Icon name="data" slot="data"/>
-        <Icon name="server" slot="cache"/><Icon name="activity" slot="stream"/><Icon name="webhooks" slot="broker"/>
-      </Pipeline>
+      <Pipeline />
     </section>
     <Visuals />
   </div>
@@ -82,6 +78,12 @@ const entrance = spring({ keyframes: [0, 1], stiffness: 300, damping: 28 }).toSt
     .jump { padding-left:10px }
   }
   @media (prefers-reduced-motion:no-preference) {
+    .actions a,.hero .visual { transition:transform var(--entrance), scale var(--entrance) }
+    @media (hover:hover) {
+      .actions a:hover { transform:translateY(-2px) }
+      .hero .visual:hover { transform:translateY(-3px) rotate(-1deg) }
+    }
+    .actions a:active { scale:.96 }
     .identity > div { animation:enter var(--entrance) backwards }
     .identity > div:nth-child(2) { animation-delay:50ms }
     .identity > div:nth-child(3) { animation-delay:100ms }

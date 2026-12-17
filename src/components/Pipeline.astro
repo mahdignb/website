@@ -1,0 +1,119 @@
+---
+import Icon from './Icon.astro';
+import '../styles/pipeline.css';
+
+const stages = [
+  ['api', 'api', 'High-Throughput API', '40M+ Peak'],
+  ['messaging', 'send', 'Bulk Messaging System', '100% Outbound Traffic'],
+  ['delivery', 'webhooks', 'Async Delivery & Webhooks', 'Event-Driven'],
+] as const;
+const routes = [
+  ['Rate Limiting', 'Bulkhead & Backpressure', 'Circuit: CLOSED', 'Primary Route'],
+  ['Rate Limiting', 'Fault Isolated', 'Circuit: OPEN', 'Auto-Fallback'],
+];
+---
+<div class="pipeline">
+  <div class="stages" role="group" aria-label="Architecture stage">
+    {stages.map(([id, icon, title, stat], i) =>
+      <button type="button" aria-pressed={i === 1 ? 'true' : 'false'} aria-controls={'diagram-' + id}>
+        {i === 1 && <span class="highlight"></span>}
+        <span class="with-icon"><Icon name={icon}/><span>0<span>{i+1}</span> · <span>{title}</span></span></span>
+        <small>{stat}</small>
+      </button>
+    )}
+  </div>
+  <div class="canvas">
+    <div class="diagram" id="diagram-api" hidden>
+      <div class="legend"><strong>Response Latency</strong><span>Key workloads</span></div>
+      <div class="latency">
+        <strong>8.5s →</strong>
+        <div><div></div></div>
+        <strong class="success">25ms · -99.5%</strong>
+      </div>
+      <div class="flow">
+        <span><Icon name="shield"/>Throttling</span><span><b>→</b><Icon name="layers"/>Async Queuing</span>
+        <span><b>→</b><Icon name="server"/>Multi-Tier Cache</span><span><b>→</b><Icon name="data"/>Read Scaling</span>
+      </div>
+    </div>
+    <div class="diagram" id="diagram-messaging">
+      <div class="legend"><strong>Route Resilience</strong><span>Failover Simulation</span></div>
+      <div class="controls" role="group" aria-label="Routing mode">
+        {['Normal Flow', 'Simulate Failover'].map((name, i) =>
+          <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={'route-' + i}>
+            {i === 0 && <span class="highlight"></span>}{name}
+          </button>
+        )}
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        {routes.map((route, mode) =>
+          <div class="flow" id={'route-' + mode} hidden={mode !== 0}>
+            {route.map((label, i) =>
+              <span class={i === 2 && mode === 1 ? 'open' : i >= 2 ? 'success' : ''}>
+                {i > 0 && <b aria-hidden="true">→</b>}{label}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+      <a class="guardrails" href="/systems/#resiliency">
+        Timeouts · <span>Retries + Jitter</span> · Idempotency · <span>Fail-Safe Cache</span> · <span>Dead-Letter Queues</span> · <span>Graceful Drain</span>
+      </a>
+    </div>
+    <div class="diagram" id="diagram-delivery" hidden>
+      <div class="legend"><strong>Delivery & Webhooks</strong><span>2 lanes</span></div>
+      <div class="flow">
+        <span>Polling</span><span><b>→</b><Icon name="webhooks"/>Message Broker</span>
+      </div>
+      <div class="flow">
+        <span><Icon name="activity"/>Event Stream</span><span><b>→</b>Retries & Idempotency</span>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="meta">PRODUCTION SCALE</span>
+      <a class="link" href="/systems/#messaging">Read architecture →</a>
+    </div>
+  </div>
+</div>
+<script is:inline>
+  {
+    const pipeline = document.querySelector('.pipeline');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const easing = CSS.supports('animation-timing-function', 'linear(0, 1)')
+      ? getComputedStyle(pipeline).getPropertyValue('--spring').trim() : 'ease-out';
+    const panel = button => document.getElementById(button.getAttribute('aria-controls'));
+
+    function select(button, animate = true) {
+      const current = button.parentElement.querySelector('[aria-pressed=true]');
+      if (current === button) return;
+      const highlight = current.querySelector('.highlight');
+      const slide = animate && !reduced.matches && highlight.animate;
+      const from = slide && highlight.getBoundingClientRect();
+
+      current.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-pressed', 'true');
+      panel(current).hidden = true;
+      panel(button).hidden = false;
+      button.prepend(highlight);
+      panel(button).classList.toggle('entering', animate);
+
+      if (slide) {
+        highlight.getAnimations().forEach(animation => animation.cancel());
+        const to = highlight.getBoundingClientRect();
+        highlight.animate([
+          { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`, width: from.width + 'px' },
+          { transform: 'none', width: to.width + 'px' }
+        ], { duration: 550, easing });
+      }
+    }
+
+    pipeline.onclick = event => {
+      const button = event.target.closest('button');
+      if (!button || button.getAttribute('aria-pressed') === 'true') return;
+      if (button.closest('.stages')) {
+        select(pipeline.querySelector('.controls button'), false);
+        pipeline.querySelector('.link').href = '/systems/#' + panel(button).id.slice('diagram-'.length);
+      }
+      select(button);
+    };
+  }
+</script>
