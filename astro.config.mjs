@@ -7,6 +7,7 @@ export default defineConfig({
   site: 'https://mahdignb.ir',
   base: '/',
   output: 'static',
+  build: { inlineStylesheets: 'always' },
   redirects: {
     '/work': '/systems/',
     '/now': '/about/#exploring',
